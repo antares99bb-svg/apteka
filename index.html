@@ -16,11 +16,55 @@
     body { font-family: 'Inter', system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
     input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(16,185,129,.2); border-color: #059669; }
     .btn-tap:active { transform: scale(.98); }
+    @keyframes floatSlow { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes rainFall { 0% { transform: translateY(-100%); opacity: 0; } 30% { opacity: .65; } 100% { transform: translateY(320%); opacity: 0; } }
+    .animate-float { animation: floatSlow 5s ease-in-out infinite; }
+    .animate-welcome { animation: fadeIn .35s ease-out; }
+    .rain-drop { position: absolute; width: 2px; height: 22px; background: rgba(255,255,255,.45); border-radius: 2px; animation: rainFall 1.1s linear infinite; }
+    .weather-sun { background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 45%, #fde047 115%); }
+    .weather-cloud { background: linear-gradient(135deg, #334155 0%, #64748b 55%, #94a3b8 110%); }
+    .weather-rain { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #334155 110%); }
+    .weather-snow { background: linear-gradient(135deg, #475569 0%, #94a3b8 55%, #e2e8f0 115%); }
+    .weather-night { background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e1b4b 110%); }
+    .weather-fog { background: linear-gradient(135deg, #475569 0%, #78716c 55%, #cbd5e1 115%); }
   </style>
 </head>
 <body class="min-h-screen antialiased">
 
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md hidden"></div>
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md hidden"></div>
+
+  <!-- ПРИВЕТСТВЕННОЕ ОКНО ПОСЛЕ ВХОДА -->
+  <div id="welcomeOverlay" class="fixed inset-0 z-[60] hidden items-center justify-center p-5 bg-gradient-to-br from-emerald-950/95 via-teal-900/95 to-slate-900/95 backdrop-blur-sm">
+    <div class="animate-welcome bg-white/10 border border-white/20 backdrop-blur-md text-white rounded-3xl p-7 max-w-sm w-full text-center shadow-2xl space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center animate-float">
+        <i id="welIcon" data-lucide="sparkles" class="w-8 h-8 text-emerald-200"></i>
+      </div>
+      <div>
+        <div id="welGreet" class="text-2xl font-extrabold tracking-tight">Добро пожаловать!</div>
+        <div id="welName" class="text-sm text-emerald-200 font-semibold mt-1"></div>
+      </div>
+      <p id="welWish" class="text-sm leading-relaxed text-white/90"></p>
+      <button onclick="closeWelcome()" class="btn-tap w-full bg-white text-emerald-900 font-bold py-3 rounded-2xl shadow-lg hover:bg-emerald-50">Начать работу</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН БИОМЕТРИИ / РАЗБЛОКИРОВКИ -->
+  <div id="bioOverlay" class="fixed inset-0 z-[55] hidden items-center justify-center p-5 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 text-center space-y-5">
+      <div class="w-16 h-16 mx-auto rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200">
+        <i data-lucide="fingerprint" class="w-9 h-9"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Подтвердите вход</h2>
+        <p id="bioUserLbl" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <button onclick="verifyBiometric()" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2">
+        <i data-lucide="scan-face" class="w-5 h-5"></i> Face ID / Отпечаток пальца
+      </button>
+      <button onclick="bioFallbackToLogin()" class="w-full text-xs font-semibold text-slate-500 hover:text-slate-800 py-1">Войти по паролю / сменить пользователя</button>
+    </div>
+  </div>
 
   <!-- МОДАЛЬНОЕ ОКНО (для фото накладных, фото чеков и результатов смены) -->
   <div id="modalBg" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
@@ -35,23 +79,50 @@
 
   <!-- ВХОД -->
   <div id="loginBox" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900">
-    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-5">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-4">
       <div class="text-center">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg mb-3">
           <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </div>
         <h1 class="text-xl font-extrabold text-slate-900">Аптека Нур</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Единая система управления</p>
+        <p class="text-xs text-slate-500 mt-0.5">Защищённая система управления</p>
       </div>
+
+      <!-- Переключатель: Пароль / Одноразовый код -->
+      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <button id="modePassBtn" onclick="setLoginMode('pass')" class="py-2 rounded-lg bg-white text-emerald-700 shadow-xs">По паролю</button>
+        <button id="modeCodeBtn" onclick="setLoginMode('code')" class="py-2 rounded-lg text-slate-500">Одноразовый код</button>
+      </div>
+
       <div class="space-y-3">
-        <select id="lgUser" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-sm font-semibold">
-          <option value="boss">boss — Шеф (всё + Бартер)</option>
-          <option value="mehk">mehk — Мехкалон</option>
-          <option value="arom">arom — Аромат</option>
-          <option value="vit">vit — Витамин</option>
-        </select>
-        <input id="lgPin" type="password" inputmode="numeric" value="9999" placeholder="ПИН-код" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-bold tracking-widest">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Логин / Пользователь</label>
+          <input id="lgUser" list="loginList" placeholder="Например: Админ, Шеф, Мехкалон" value="Админ" class="w-full mt-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-sm font-semibold">
+          <datalist id="loginList">
+            <option value="Админ">Админ (полный доступ)</option>
+            <option value="Шеф">Шеф</option>
+            <option value="Менеджер">Менеджер (Снабженец)</option>
+            <option value="Мехкалон">Мехкалон</option>
+            <option value="Аромат">Аромат</option>
+            <option value="Витамин">Витамин</option>
+          </datalist>
+        </div>
+
+        <div id="passFieldWrap">
+          <label class="text-[11px] font-semibold text-slate-500">Пароль / ПИН</label>
+          <input id="lgPin" type="password" inputmode="numeric" placeholder="Введите пароль" class="w-full mt-1 rounded-xl border border-slate-300 px-3 py-3 text-sm font-bold tracking-widest">
+        </div>
+
+        <div id="codeFieldWrap" class="hidden">
+          <label class="text-[11px] font-semibold text-slate-500">Одноразовый 6-значный код (от Админа)</label>
+          <input id="lgCode" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="w-full mt-1 rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-3 text-center text-lg font-extrabold tracking-[0.35em]">
+        </div>
+
         <button id="lgBtn" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg">Войти</button>
+
+        <button id="bioLoginQuick" onclick="verifyBiometric()" class="hidden btn-tap w-full border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold py-2.5 rounded-xl text-xs items-center justify-center gap-2">
+          <i data-lucide="fingerprint" class="w-4 h-4"></i> Быстрый вход (Face ID / Отпечаток)
+        </button>
       </div>
       <div id="modeNote" class="text-[11px] text-center bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-2.5"></div>
     </div>
@@ -65,32 +136,55 @@
         <div id="hdrSub" class="text-[11px] text-emerald-200 truncate"></div>
       </div>
       <div class="flex gap-1.5">
+        <button id="btnBioToggle" onclick="setupBiometric()" class="btn-tap p-2 rounded-lg bg-white/15" title="Face ID / Отпечаток"><i data-lucide="fingerprint" class="w-4 h-4"></i></button>
         <button id="btnRefresh" class="btn-tap p-2 rounded-lg bg-white/15" title="Обновить"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
         <button id="btnLogout" class="btn-tap p-2 rounded-lg bg-white/15" title="Выйти"><i data-lucide="log-out" class="w-4 h-4"></i></button>
       </div>
     </header>
     <main id="content" class="flex-1 p-4 pb-24 space-y-4"></main>
-    <nav id="nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl z-30 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_16px_rgba(15,23,42,.06)]"></nav>
+    <nav id="nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl z-30 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_16px_rgba(15,23,42,.06)] overflow-x-auto"></nav>
   </div>
 
   <script>
     // =========================================================================
-    // ВСТАВЬТЕ СЮДА ССЫЛКУ .../exec ИЗ ВАШЕГО Code.gs (Apps Script)
-    // Пока пусто '' — работает понятный демо-режим для проверки
+    // ССЫЛКА НА ВАШ GOOGLE APPS SCRIPT (УЖЕ ПОДКЛЮЧЕНО)
     // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbzQ4nQ6ZZHKJ1cPiLsfXiTwdzKdydALr0k30dppwGOZWRoFBm7O-JDBi989UOS8KMad/exec';
 
     const isLive = Boolean(API_URL && API_URL.startsWith('https://'));
     const BRANCHES = ['Мехкалон', 'Аромат', 'Витамин'];
     const MEHK = ['Мунир', 'Сабохат', 'Мухаммад'];
-    const PINS = { boss: '9999', mehk: '1111', arom: '2222', vit: '3333' };
-    const USERS = {
-      boss: { login: 'boss', role: 'boss', branch: null, name: 'Шеф' },
-      mehk: { login: 'mehk', role: 'manager', branch: 'Мехкалон', name: 'Менеджер Мехкалон' },
-      arom: { login: 'arom', role: 'manager', branch: 'Аромат', name: 'Менеджер Аромат' },
-      vit:  { login: 'vit',  role: 'manager', branch: 'Витамин', name: 'Менеджер Витамин' }
-    };
-    const KEY = 'nur_clean_v2';
+    const KEY = 'nur_clean_v3';
+    const DEV_KEY = 'nur_device_id';
+    const BIO_KEY = 'nur_bio_v1';
+
+    // Уникальный ID устройства (для журнала входов и одноразовых кодов)
+    const deviceId = (() => {
+      let id = localStorage.getItem(DEV_KEY);
+      if (!id) {
+        const ua = /Android/i.test(navigator.userAgent) ? 'Android' : (/iPhone|iPad/i.test(navigator.userAgent) ? 'iOS' : 'PC');
+        id = ua + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+        localStorage.setItem(DEV_KEY, id);
+      }
+      return id;
+    })();
+
+    const DEMO_USERS = [
+      { login: 'Админ',    pin: '1999',    role: 'admin',   branch: null,       name: 'Админ',          active: true },
+      { login: 'Шеф',      pin: '080808',  role: 'boss',    branch: null,       name: 'Шеф',            active: true },
+      { login: 'Менеджер', pin: '0808081', role: 'supply',  branch: null,       name: 'Снабженец',      active: true },
+      { login: 'Мехкалон', pin: '08081',   role: 'manager', branch: 'Мехкалон', name: 'Отв. Мехкалон',  active: true },
+      { login: 'Аромат',   pin: '08083',   role: 'manager', branch: 'Аромат',   name: 'Отв. Аромат',    active: true },
+      { login: 'Витамин',  pin: '08082',   role: 'manager', branch: 'Витамин',  name: 'Отв. Витамин',   active: true }
+    ];
+
+    const WISHES = [
+      'Пусть этот день принесёт лёгкую работу, благодарных клиентов и отличную выручку!',
+      'Пусть каждая смена проходит спокойно, все расчёты сходятся идеально, а команда радует!',
+      'Успешного дня! Пусть в аптеках всегда будет порядок, здоровье и достаток.',
+      'Пусть сегодня всё складывается легко и вовремя — отличного настроения и высоких результатов!',
+      'Пусть труд приносит радость и достойную награду. Берегите себя и своих близких!'
+    ];
 
     const today = () => {
       const d = new Date();
@@ -99,7 +193,6 @@
     const fmt = (n, u) => Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + (u ? ' ' + u : '');
     const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    // Преобразует любую ссылку Google Drive в прямую картинку (thumbnail)
     function driveImgUrl(url) {
       const s = String(url || '').trim();
       if (!s) return '';
@@ -111,100 +204,20 @@
       return s;
     }
 
-    // Демо-картинки (SVG) для проверки предпросмотра фото без интернета
-    function demoDocSvg(title, sub, amount, color) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="680" viewBox="0 0 520 680">
-        <rect width="520" height="680" fill="#f8fafc"/>
-        <rect x="28" y="28" width="464" height="624" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-        <rect x="28" y="28" width="464" height="92" rx="18" fill="${color}"/>
-        <text x="260" y="72" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="24" font-weight="bold">${title}</text>
-        <text x="260" y="100" text-anchor="middle" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="14">${sub}</text>
-        <line x1="56" y1="165" x2="464" y2="165" stroke="#e2e8f0" stroke-width="2"/>
-        <text x="56" y="205" fill="#475569" font-family="Arial,sans-serif" font-size="16">Позиция 1: Препараты (опт)</text>
-        <line x1="56" y1="230" x2="464" y2="230" stroke="#f1f5f9" stroke-width="2"/>
-        <text x="56" y="270" fill="#475569" font-family="Arial,sans-serif" font-size="16">Позиция 2: Витамины и БАД</text>
-        <line x1="56" y1="295" x2="464" y2="295" stroke="#f1f5f9" stroke-width="2"/>
-        <text x="56" y="335" fill="#475569" font-family="Arial,sans-serif" font-size="16">Позиция 3: Расходники</text>
-        <line x1="56" y1="420" x2="464" y2="420" stroke="#cbd5e1" stroke-dasharray="6,6" stroke-width="2"/>
-        <text x="56" y="480" fill="#64748b" font-family="Arial,sans-serif" font-size="18">ИТОГО К ОПЛАТЕ:</text>
-        <text x="464" y="482" text-anchor="end" fill="#0f172a" font-family="Arial,sans-serif" font-size="30" font-weight="bold">${amount}</text>
-        <text x="260" y="605" text-anchor="middle" fill="#94a3b8" font-family="Arial,sans-serif" font-size="13">Демо-фото (в живой работе здесь фото из Google Диска)</text>
-      </svg>`;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
-
     function demoState() {
       const t = today();
       return {
-        user: null, tab: 'cash', salaryPct: 1.5,
+        user: null, tab: 'home', salaryPct: 1.5,
         balances: {
-          'Мехкалон': { cash_tjs: 4500, card_tjs: 6200, rub: 15000, usd: 200 },
-          'Аромат':   { cash_tjs: 2700, card_tjs: 3100, rub: 5000,  usd: 50  },
-          'Витамин':  { cash_tjs: 3100, card_tjs: 4400, rub: 8000,  usd: 100 }
+          'Мехкалон': { cash_tjs: 0, card_tjs: 0, rub: 0, usd: 0 },
+          'Аромат':   { cash_tjs: 0, card_tjs: 0, rub: 0, usd: 0 },
+          'Витамин':  { cash_tjs: 0, card_tjs: 0, rub: 0, usd: 0 }
         },
-        closedDates: {},
-        ops: [
-          { date: t, time: '14:10', branch: 'Мехкалон', type: 'Оплата поставщику', wallet: 'cash_tjs', target: 'Акмал', amount: 800, note: 'наличные', who: 'Менеджер Мехкалон' }
-        ],
-        receipts: [
-          {
-            date: t, time: '15:20', bank: 'Душанбе Сити', opNo: 'DC-884120',
-            sender: 'Карта *9180', recipient: 'Сухроб КРКА', account: '992900112233',
-            supplier: 'КРКА', branch: 'Мехкалон', amount: 5400, fee: 0, status: 'Успешно',
-            comment: 'Оплата за партию декабря',
-            receiptUrl: demoDocSvg('ЧЕК ПЕРЕВОДА', 'Душанбе Сити • *9180 → Сухроб КРКА', '5 400 TJS', '#0369a1')
-          },
-          {
-            date: t, time: '11:45', bank: 'Алиф Моби', opNo: 'AL-551902',
-            sender: 'Карта *9421', recipient: 'Акмал', account: '992905004816',
-            supplier: 'Акмал', branch: 'Мехкалон', amount: 3200, fee: 0, status: 'Успешно',
-            comment: 'Закрытие долга',
-            receiptUrl: demoDocSvg('ЧЕК ПЕРЕВОДА', 'Алиф Моби • *9421 → Акмал', '3 200 TJS', '#0f766e')
-          },
-          {
-            date: t, time: '09:12', bank: 'Душанбе Сити', opNo: 'DC-883015',
-            sender: 'Карта *1846', recipient: '992901091904', account: '992901091904',
-            supplier: '', branch: '', amount: 4100, fee: 0, status: 'Успешно',
-            comment: 'Не привязана карта и фирма',
-            receiptUrl: demoDocSvg('ЧЕК ПЕРЕВОДА', 'Душанбе Сити • *1846 → 992901091904', '4 100 TJS', '#b45309')
-          }
-        ],
-        barter: [
-          {
-            date: t, time: '11:00', supplier: 'Сафо фарм', amount: 1500, discount: 10,
-            comment: 'Обмен по договору шефа',
-            photoUrl: demoDocSvg('ФОТО БАРТЕРА', 'Сафо фарм • скидка 10%', '1 500 TJS', '#4338ca')
-          }
-        ],
-        supplies: {
-          invoices: [
-            {
-              date: t, supplier: 'Пойтахт', amount: 10173, note: '№ 198635',
-              photoUrl: demoDocSvg('НАКЛАДНАЯ', 'Пойтахт • № 198635', '10 173 TJS', '#065f46')
-            },
-            {
-              date: t, supplier: 'Табобат', amount: 7972.5, note: '№ 156487',
-              photoUrl: demoDocSvg('НАКЛАДНАЯ', 'Табобат • № 156487', '7 972,50 TJS', '#047857')
-            },
-            {
-              date: t, supplier: 'Вита', amount: 4320, note: 'Без фото (тест)', photoUrl: ''
-            }
-          ],
-          returns: [
-            { date: t, supplier: 'Вита', invNo: '№ AN1718', item: 'Гломерит №100', qty: 2, price: 440, amount: 880, note: 'Срок годности' },
-            { date: t, supplier: 'Акмал', invNo: '№ 4421', item: 'Нурофен детский', qty: 3, price: 65, amount: 195, note: 'Поврежд. упаковка' }
-          ],
-          invPayments: [
-            { date: t, supplier: 'Актив', amount: 30000, method: 'Наличные', note: 'Аванс' }
-          ]
-        },
-        summary: [
-          { name: 'Пойтахт', count: 12, invoices: 46429, returns: 368, disc: 15, paid: 146253, barter: 0, debt: -107101.15 },
-          { name: 'Табобат', count: 18, invoices: 74393.1, returns: 320.4, disc: 15, paid: 0, barter: 0, debt: 62961.8 },
-          { name: 'Сафо фарм', count: 9, invoices: 31108.5, returns: 0, disc: 0, paid: 0, barter: 1500, debt: 29608.5 },
-          { name: 'Акмал', count: 14, invoices: 42668.7, returns: 634.08, disc: 0, paid: 38157.3, barter: 0, debt: 3877.32 },
-          { name: 'Вита', count: 7, invoices: 19314, returns: 1020, disc: 0, paid: 29467, barter: 0, debt: -11173 }
-        ]
+        closedDates: {}, ops: [], receipts: [], barter: [],
+        supplies: { invoices: [], returns: [], invPayments: [] },
+        summary: [],
+        admin: { users: DEMO_USERS, codes: [], logs: [] },
+        weather: { temp: 12, wind: 4, hum: 42, code: 1, isDay: 1, city: 'Душанбе', label: 'Преимущественно ясно' }
       };
     }
 
@@ -212,19 +225,19 @@
       try {
         const r = localStorage.getItem(KEY);
         if (!r) return demoState();
-        const parsed = JSON.parse(r);
-        if (!parsed.receipts) parsed.receipts = demoState().receipts;
-        if (!parsed.supplies || !parsed.supplies.invPayments) parsed.supplies = { ...demoState().supplies, ...(parsed.supplies || {}) };
-        return parsed;
+        const p = JSON.parse(r);
+        return { ...demoState(), ...p, admin: p.admin || { users: [], codes: [], logs: [] } };
       } catch (e) { return demoState(); }
     })();
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
     let barterPhoto = '';
+    let loginMode = 'pass';
+    let clockTimer = null;
 
-    // Локальные подвкладки и фильтры (не сбрасываются при вводе)
     let ui = {
-      opsSub: 'receipts',      // 'summary' | 'receipts' | 'manual'
-      supSub: 'invoices',      // 'invoices' | 'returns' | 'summary'
+      opsSub: 'receipts',
+      supSub: 'invoices',
+      admSub: 'users',
       invQ: '', invSup: '', invPhotoOnly: false,
       rcQ: '', rcBranch: '', rcPhotoOnly: false
     };
@@ -240,7 +253,7 @@
       const el = document.getElementById('toast');
       el.innerHTML = `<div class="${err ? 'bg-rose-600' : 'bg-emerald-700'} text-white rounded-xl px-4 py-3 shadow-lg text-sm font-medium text-center">${esc(msg)}</div>`;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3000);
+      setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     function modal(title, html) {
@@ -255,7 +268,6 @@
       bg.classList.add('hidden'); bg.classList.remove('flex');
     }
 
-    // Просмотр фото (накладная, чек перевода, бартер) прямо внутри приложения
     function openPhoto(title, url, meta = '') {
       const imgSrc = driveImgUrl(url);
       const isData = String(url || '').startsWith('data:image/');
@@ -294,25 +306,135 @@
       fr.readAsDataURL(f);
     }
 
-    // AUTH
-    async function login() {
-      const lg = document.getElementById('lgUser').value, pin = document.getElementById('lgPin').value.trim();
-      if (isLive) {
-        try {
-          const res = await api('login', { login: lg, pin });
-          state.user = res.user;
-          await refresh();
-        } catch (e) { return toast(e.message, true); }
-      } else {
-        if (PINS[lg] !== pin) return toast('Неверный ПИН (9999 / 1111 / 2222 / 3333)', true);
-        state.user = USERS[lg];
+    // =========================================================================
+    // ПРИВЕТСТВЕННОЕ ОКНО
+    // =========================================================================
+    function showWelcome(user) {
+      const h = new Date().getHours();
+      let greet = 'Добрый день!', icon = 'sun';
+      if (h >= 5 && h < 12) { greet = 'Доброе утро!'; icon = 'sunrise'; }
+      else if (h >= 12 && h < 18) { greet = 'Добрый день!'; icon = 'sun'; }
+      else if (h >= 18 && h < 23) { greet = 'Добрый вечер!'; icon = 'sunset'; }
+      else { greet = 'Доброй ночи!'; icon = 'moon'; }
+
+      document.getElementById('welGreet').textContent = greet;
+      document.getElementById('welName').textContent = user.name + (user.branch ? ' • Нур / ' + user.branch : ' • Аптека Нур');
+      document.getElementById('welWish').textContent = WISHES[Math.floor(Math.random() * WISHES.length)];
+      document.getElementById('welIcon').setAttribute('data-lucide', icon);
+      const ov = document.getElementById('welcomeOverlay');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeWelcome() {
+      const ov = document.getElementById('welcomeOverlay');
+      ov.classList.add('hidden'); ov.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // БИОМЕТРИЯ (Face ID / Отпечаток через WebAuthn)
+    // =========================================================================
+    function b64buf(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
+    function bufFromB64(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+
+    async function setupBiometric() {
+      if (!state.user) return;
+      if (!window.PublicKeyCredential) {
+        return toast('Ваш браузер не поддерживает Face ID / отпечаток', true);
       }
-      state.tab = 'cash'; save(); if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
-    render();
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const userId = new TextEncoder().encode(state.user.login);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'Аптека Нур' },
+            user: { id: userId, name: state.user.login, displayName: state.user.name },
+            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 60000
+          }
+        });
+        if (cred && cred.rawId) {
+          localStorage.setItem(BIO_KEY, JSON.stringify({ credId: b64buf(cred.rawId), user: state.user }));
+          toast('Face ID / отпечаток включён на этом устройстве!');
+        }
+      } catch (e) {
+        toast('Биометрия отменена или недоступна на этом устройстве', true);
+      }
+    }
+
+    async function verifyBiometric() {
+      const raw = localStorage.getItem(BIO_KEY);
+      if (!raw) return toast('Сначала войдите по паролю и нажмите иконку отпечатка вверху', true);
+      const bio = JSON.parse(raw);
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const res = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{ id: bufFromB64(bio.credId), type: 'public-key' }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+        if (res) {
+          state.user = bio.user;
+          document.getElementById('bioOverlay').classList.add('hidden');
+          document.getElementById('bioOverlay').classList.remove('flex');
+          state.tab = 'home'; save(); render();
+          showWelcome(state.user);
+          if (isLive) refresh();
+        }
+      } catch (e) {
+        toast('Не удалось подтвердить биометрию. Войдите по паролю.', true);
+      }
+    }
+
+    function bioFallbackToLogin() {
+      document.getElementById('bioOverlay').classList.add('hidden');
+      document.getElementById('bioOverlay').classList.remove('flex');
+      state.user = null; save(); render();
+    }
+
+    // =========================================================================
+    // ВХОД (ПАРОЛЬ ИЛИ ОДНОРАЗОВЫЙ КОД)
+    // =========================================================================
+    function setLoginMode(m) {
+      loginMode = m;
+      document.getElementById('passFieldWrap').classList.toggle('hidden', m !== 'pass');
+      document.getElementById('codeFieldWrap').classList.toggle('hidden', m !== 'code');
+      document.getElementById('modePassBtn').className = m === 'pass' ? 'py-2 rounded-lg bg-white text-emerald-700 shadow-xs' : 'py-2 rounded-lg text-slate-500';
+      document.getElementById('modeCodeBtn').className = m === 'code' ? 'py-2 rounded-lg bg-white text-indigo-700 shadow-xs' : 'py-2 rounded-lg text-slate-500';
+    }
+
+    async function login() {
+      const lg = document.getElementById('lgUser').value.trim();
+      const pin = document.getElementById('lgPin').value.trim();
+      const code = document.getElementById('lgCode').value.trim();
+      if (loginMode === 'pass' && (!lg || !pin)) return toast('Введите логин и пароль', true);
+      if (loginMode === 'code' && !code) return toast('Введите одноразовый 6-значный код', true);
+
+      try {
+        if (isLive) {
+          const payload = loginMode === 'code'
+            ? { login: lg, oneTimeCode: code, deviceId }
+            : { login: lg, pin, deviceId };
+          const res = await api('login', payload);
+          state.user = res.user;
+          if (res.usedOneTime) toast('Одноразовый код активирован!');
+          await refresh();
+        } else {
+          const u = DEMO_USERS.find(x => x.login.toLowerCase() === lg.toLowerCase() && x.pin === pin);
+          if (!u) return toast('Неверный логин или пароль', true);
+          state.user = { login: u.login, role: u.role, branch: u.branch, name: u.name };
+        }
+        state.tab = 'home'; save(); render();
+        showWelcome(state.user);
+      } catch (e) { toast(e.message, true); }
     }
 
     async function refresh() {
-      if (!isLive || !state.user) return toast('Демо-режим: данные локальные');
+      if (!isLive || !state.user) return;
       try {
         const d = await api('loadAll', { role: state.user.role });
         state.balances = d.balances;
@@ -322,7 +444,9 @@
         state.ops = d.ops;
         state.barter = d.barter;
         state.salaryPct = d.salaryPct || 1.5;
-        save(); renderContent(); toast('Обновлено из Google Таблиц');
+        save(); renderContent();
+        if (state.user.role === 'admin' && state.tab === 'admin') loadAdmin();
+        toast('Обновлено');
       } catch (e) { toast(e.message, true); }
     }
 
@@ -330,12 +454,20 @@
       state.user = null; save();
       document.getElementById('appBox').classList.add('hidden');
       document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('lgPin').value = '';
+      document.getElementById('lgCode').value = '';
     }
 
     function render() {
+      const bioSaved = localStorage.getItem(BIO_KEY);
+      const quickBtn = document.getElementById('bioLoginQuick');
+      if (quickBtn) quickBtn.classList.toggle('hidden', !bioSaved);
+
       if (!state.user) {
         document.getElementById('loginBox').classList.remove('hidden');
         document.getElementById('appBox').classList.add('hidden');
+        if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+        if (window.lucide) lucide.createIcons();
         return;
       }
       document.getElementById('loginBox').classList.add('hidden');
@@ -344,33 +476,174 @@
       document.getElementById('hdrSub').textContent = (state.user.branch ? 'Нур / ' + state.user.branch : 'Все 3 аптеки') + (isLive ? ' • Онлайн' : ' • Демо');
 
       const items = [
-        { id: 'cash', label: 'Кассы', icon: 'wallet' },
-        { id: 'shift', label: 'Смена', icon: 'clipboard-check' },
-        { id: 'ops', label: 'Расчёты', icon: 'arrow-left-right' },
-        { id: 'sup', label: 'Поставки', icon: 'package' }
+        { id: 'home',  label: 'Главная',  icon: 'home' },
+        { id: 'cash',  label: 'Кассы',    icon: 'wallet' },
+        { id: 'shift', label: 'Смена',    icon: 'clipboard-check' },
+        { id: 'ops',   label: 'Расчёты',  icon: 'arrow-left-right' },
+        { id: 'sup',   label: 'Поставки', icon: 'package' }
       ];
-      if (state.user.role === 'boss') items.push({ id: 'barter', label: 'Бартер', icon: 'handshake' });
+      if (state.user.role === 'boss' || state.user.role === 'admin') items.push({ id: 'barter', label: 'Бартер', icon: 'handshake' });
+      if (state.user.role === 'admin') items.push({ id: 'admin', label: 'Админ', icon: 'shield-check' });
 
-      document.getElementById('nav').innerHTML = items.map(i => `
-        <button onclick="go('${i.id}')" class="btn-tap flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl ${state.tab === i.id ? (i.id === 'barter' ? 'text-indigo-700 bg-indigo-50 font-bold' : 'text-emerald-700 bg-emerald-50 font-bold') : 'text-slate-500'}">
-          <i data-lucide="${i.icon}" class="w-5 h-5"></i>
-          <span class="text-[11px]">${i.label}</span>
-        </button>`).join('');
+      document.getElementById('nav').innerHTML = items.map(i => {
+        const active = state.tab === i.id;
+        const activeCls = i.id === 'barter' ? 'text-indigo-700 bg-indigo-50 font-bold'
+                        : i.id === 'admin'  ? 'text-rose-700 bg-rose-50 font-bold'
+                        : 'text-emerald-700 bg-emerald-50 font-bold';
+        return `<button onclick="go('${i.id}')" class="btn-tap flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl shrink-0 ${active ? activeCls : 'text-slate-500'}">
+          <i data-lucide="${i.icon}" class="w-4 h-4"></i>
+          <span class="text-[10px]">${i.label}</span>
+        </button>`;
+      }).join('');
       renderContent();
       if (window.lucide) lucide.createIcons();
     }
 
-    function go(t) { state.tab = t; save(); if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
-    render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function go(t) {
+      state.tab = t; save(); render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (t === 'admin' && isLive) loadAdmin();
+    }
 
     function renderContent() {
       const c = document.getElementById('content');
-      if (state.tab === 'cash') c.innerHTML = viewCash();
+      if (clockTimer && state.tab !== 'home') { clearInterval(clockTimer); clockTimer = null; }
+      if (state.tab === 'home') { c.innerHTML = viewHome(); startClock(); fetchWeather(); }
+      else if (state.tab === 'cash') c.innerHTML = viewCash();
       else if (state.tab === 'shift') { c.innerHTML = viewShift(); calcShift(); }
       else if (state.tab === 'ops') { c.innerHTML = viewOps(); renderOpsSub(); }
       else if (state.tab === 'sup') { c.innerHTML = viewSupplies(); renderSupSub(); }
       else if (state.tab === 'barter') c.innerHTML = viewBarter();
+      else if (state.tab === 'admin') { c.innerHTML = viewAdmin(); }
       if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 0. ГЛАВНЫЙ ЭКРАН (ВРЕМЯ, ДАТА, ЖИВАЯ ПОГОДА И ФОН ПОД ПОГОДУ)
+    // =========================================================================
+    function weatherMeta(code, isDay) {
+      if (code === 0) return isDay ? { label: 'Ясно и солнечно', icon: 'sun', cls: 'weather-sun' } : { label: 'Ясная ночь', icon: 'moon', cls: 'weather-night' };
+      if ([1, 2, 3].includes(code)) return isDay ? { label: 'Облачно', icon: 'cloud-sun', cls: 'weather-cloud' } : { label: 'Облачная ночь', icon: 'cloud-moon', cls: 'weather-night' };
+      if ([45, 48].includes(code)) return { label: 'Туман', icon: 'cloud-fog', cls: 'weather-fog' };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { label: 'Дождь', icon: 'cloud-rain', cls: 'weather-rain', rain: true };
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: 'Снег', icon: 'cloud-snow', cls: 'weather-snow' };
+      if (code >= 95) return { label: 'Гроза', icon: 'cloud-lightning', cls: 'weather-rain', rain: true };
+      return { label: 'Хорошая погода', icon: 'cloud-sun', cls: isDay ? 'weather-sun' : 'weather-night' };
+    }
+
+    function viewHome() {
+      const w = state.weather || { temp: 12, wind: 4, hum: 42, code: 1, isDay: 1, city: 'Душанбе' };
+      const wm = weatherMeta(w.code, w.isDay);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const rainHtml = wm.rain ? Array.from({ length: 14 }, (_, i) => `<div class="rain-drop" style="left:${(i * 7 + 4) % 98}%; animation-delay:${(i * 0.17).toFixed(2)}s"></div>`).join('') : '';
+      const invCnt = (state.supplies && state.supplies.invoices ? state.supplies.invoices.length : 0);
+      const rcCnt = (state.receipts ? state.receipts.length : 0);
+      const showBr = state.user.branch ? [state.user.branch] : BRANCHES;
+      const totTjs = showBr.reduce((s, b) => s + Number((state.balances[b] || {}).cash_tjs || 0) + Number((state.balances[b] || {}).card_tjs || 0), 0);
+
+      return `
+        <div class="space-y-4">
+          <div class="relative overflow-hidden rounded-3xl p-6 text-white shadow-xl ${wm.cls}">
+            ${rainHtml}
+            <div class="relative z-10 flex items-start justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-white/85">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                  <span id="wCity">${esc(w.city || 'Душанбе')}</span>
+                </div>
+                <div id="liveClock" class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums mt-2">--:--:--</div>
+                <div id="liveDate" class="text-xs sm:text-sm font-medium text-white/90 mt-1 capitalize">${esc(dateStr)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="w-14 h-14 ml-auto rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center animate-float">
+                  <i data-lucide="${wm.icon}" class="w-8 h-8 text-white"></i>
+                </div>
+                <div class="text-2xl font-extrabold mt-2">${Math.round(w.temp)}°C</div>
+                <div class="text-[11px] font-medium text-white/90">${esc(wm.label)}</div>
+              </div>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-white/20 flex items-center justify-between text-[11px] text-white/90">
+              <span><i data-lucide="droplets" class="w-3.5 h-3.5 inline -mt-0.5"></i> Влажность: ${w.hum}%</span>
+              <span><i data-lucide="wind" class="w-3.5 h-3.5 inline -mt-0.5"></i> Ветер: ${w.wind} км/ч</span>
+              <button onclick="fetchWeather(true)" class="underline font-semibold">Обновить</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <button onclick="go('cash')" class="btn-tap bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+              <div class="text-[10px] text-slate-500">В кассах</div>
+              <div class="font-extrabold text-sm text-emerald-700 mt-0.5">${fmt(totTjs)}</div>
+              <div class="text-[10px] text-slate-400">TJS</div>
+            </button>
+            <button onclick="ui.opsSub='receipts';go('ops')" class="btn-tap bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+              <div class="text-[10px] text-slate-500">Чеков</div>
+              <div class="font-extrabold text-sm text-sky-700 mt-0.5">${rcCnt}</div>
+              <div class="text-[10px] text-slate-400">с фото</div>
+            </button>
+            <button onclick="ui.supSub='invoices';go('sup')" class="btn-tap bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+              <div class="text-[10px] text-slate-500">Накладных</div>
+              <div class="font-extrabold text-sm text-amber-700 mt-0.5">${invCnt}</div>
+              <div class="text-[10px] text-slate-400">в базе</div>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+            <h3 class="font-bold text-sm text-slate-900">Быстрый доступ</h3>
+            <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+              <button onclick="go('shift')" class="btn-tap flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3"><i data-lucide="clipboard-check" class="w-4 h-4"></i> Закрыть смену</button>
+              <button onclick="ui.supSub='invoices';go('sup')" class="btn-tap flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3"><i data-lucide="file-image" class="w-4 h-4"></i> Фото накладных</button>
+              <button onclick="ui.opsSub='receipts';go('ops')" class="btn-tap flex items-center gap-2 bg-sky-50 border border-sky-200 text-sky-800 rounded-xl p-3"><i data-lucide="receipt" class="w-4 h-4"></i> Фото чеков</button>
+              <button onclick="setupBiometric()" class="btn-tap flex items-center gap-2 bg-indigo-50 border border-indigo-200 text-indigo-800 rounded-xl p-3"><i data-lucide="fingerprint" class="w-4 h-4"></i> Face ID / Отпечаток</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function startClock() {
+      const tick = () => {
+        const el = document.getElementById('liveClock');
+        const dt = document.getElementById('liveDate');
+        if (!el) return;
+        const n = new Date();
+        el.textContent = n.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (dt) dt.textContent = n.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      };
+      tick();
+      if (clockTimer) clearInterval(clockTimer);
+      clockTimer = setInterval(tick, 1000);
+    }
+
+    async function fetchWeather(force = false) {
+      if (!force && state.weather && state.weather.ts && (Date.now() - state.weather.ts < 15 * 60 * 1000)) return;
+      const loadFor = async (lat, lon, city) => {
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&timezone=auto`;
+          const r = await fetch(url);
+          const d = await r.json();
+          if (d && d.current) {
+            state.weather = {
+              temp: d.current.temperature_2m,
+              hum: d.current.relative_humidity_2m,
+              wind: d.current.wind_speed_10m,
+              code: d.current.weather_code,
+              isDay: d.current.is_day,
+              city, ts: Date.now()
+            };
+            save();
+            if (state.tab === 'home') { document.getElementById('content').innerHTML = viewHome(); startClock(); if (window.lucide) lucide.createIcons(); }
+          }
+        } catch (e) {}
+      };
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => loadFor(pos.coords.latitude.toFixed(4), pos.coords.longitude.toFixed(4), 'Моё местоположение'),
+          () => loadFor(38.5598, 68.7870, 'Душанбе'),
+          { timeout: 4000 }
+        );
+      } else {
+        loadFor(38.5598, 68.7870, 'Душанбе');
+      }
     }
 
     // =========================================================================
@@ -400,7 +673,7 @@
     }
 
     // =========================================================================
-    // 2. ЗАКРЫТИЕ СМЕНЫ (ТОЧНО ПОД ВАШИ КОЛОНКИ A:V + 1,5%)
+    // 2. ЗАКРЫТИЕ СМЕНЫ (A:V + 1,5%)
     // =========================================================================
     function viewShift() {
       const defBr = state.user.branch || 'Мехкалон';
@@ -423,9 +696,7 @@
               </select>
             </div>
           </div>
-
           <div id="phFieldWrap">${phInputHtml(isMehk)}</div>
-
           <div class="border-t pt-3 space-y-2">
             <div class="text-xs font-bold text-emerald-700 uppercase">Фактические данные из аптеки</div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
@@ -438,7 +709,6 @@
               <label class="col-span-2 sm:col-span-3">Другие расходы<input id="fOth" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2"></label>
             </div>
           </div>
-
           <div class="border-t pt-3 space-y-2">
             <div class="text-xs font-bold text-sky-700 uppercase">Данные из программы компьютера</div>
             <div class="grid grid-cols-3 gap-2.5 text-xs">
@@ -447,7 +717,6 @@
               <label>Карта Алиф<input id="pAlif" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2 font-bold"></label>
             </div>
           </div>
-
           <div class="border-t pt-3 space-y-2">
             <div class="text-xs font-bold text-indigo-700 uppercase">Заработок работника</div>
             <div class="grid grid-cols-2 gap-2.5 text-xs">
@@ -455,9 +724,7 @@
               <label>Штрафы<input id="sPen" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2"></label>
             </div>
           </div>
-
           <div id="shiftTotals" class="rounded-xl p-3 bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
-
           <button onclick="saveShift()" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg">Сохранить смену и заблокировать</button>
         </div>`;
     }
@@ -472,10 +739,7 @@
       return `<label class="text-xs font-semibold text-slate-600">Имя работника (вручную) *</label>
         <input id="sPh" type="text" placeholder="Введите имя фармацевта" class="w-full mt-1 rounded-xl border border-slate-300 px-3 py-2 text-sm">`;
     }
-    function togglePhField() {
-      const br = document.getElementById('sBranch').value;
-      document.getElementById('phFieldWrap').innerHTML = phInputHtml(br === 'Мехкалон');
-    }
+    function togglePhField() { document.getElementById('phFieldWrap').innerHTML = phInputHtml(document.getElementById('sBranch').value === 'Мехкалон'); }
     const g = id => Number(document.getElementById(id)?.value || 0);
     function calcShift() {
       const factWith = g('fCash') + g('fDC') + g('fAlif') + g('fOff') + g('fDebt') + g('fRet') + g('fOth');
@@ -504,30 +768,19 @@
         bonus: g('sBonus'), penalty: g('sPen')
       };
       try {
-        if (isLive) {
-          const res = await api('saveShift', p);
-          state.balances = res.balances;
-          save();
-          modal('Смена сохранена и заблокирована', `
-            <p class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">Факт: <b>${fmt(res.factTot, 'TJS')}</b> • Программа: <b>${fmt(res.progTot, 'TJS')}</b> • Разница: <b>${fmt(res.diff, 'TJS')}</b> • Зарплата: <b>${fmt(res.sal, 'TJS')}</b></p>
-            ${res.waText ? `<div class="text-xs font-bold">WhatsApp снабженцу по возвратам:</div><pre class="bg-slate-50 p-2.5 rounded-xl text-[11px] whitespace-pre-wrap">${esc(res.waText)}</pre><a href="https://wa.me/${res.waPhone}?text=${encodeURIComponent(res.waText)}" target="_blank" class="block text-center bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">Открыть WhatsApp</a>` : ''}`);
-        } else {
-          const key = br === 'Мехкалон' ? ph : br;
-          if ((state.closedDates[key] || []).includes(date)) return toast(`Смена за ${date} уже закрыта!`, true);
-          state.closedDates[key] = [...(state.closedDates[key] || []), date];
-          state.balances[br].cash_tjs += p.factCash;
-          state.balances[br].card_tjs += (p.factDC + p.factAlif);
-          save(); toast(`Демо: смена ${key} за ${date} сохранена`);
-        }
+        const res = await api('saveShift', p);
+        state.balances = res.balances;
+        save();
+        modal('Смена сохранена и заблокирована', `
+          <p class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">Факт: <b>${fmt(res.factTot, 'TJS')}</b> • Программа: <b>${fmt(res.progTot, 'TJS')}</b> • Разница: <b>${fmt(res.diff, 'TJS')}</b> • Зарплата: <b>${fmt(res.sal, 'TJS')}</b></p>
+          ${res.waText ? `<div class="text-xs font-bold">WhatsApp снабженцу по возвратам:</div><pre class="bg-slate-50 p-2.5 rounded-xl text-[11px] whitespace-pre-wrap">${esc(res.waText)}</pre><a href="https://wa.me/${res.waPhone}?text=${encodeURIComponent(res.waText)}" target="_blank" class="block text-center bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">Открыть WhatsApp</a>` : ''}`);
       } catch (e) { toast(e.message, true); }
     }
 
     // =========================================================================
-    // 3. ВЗАИМОРАСЧЁТЫ И РАСХОДЫ + ЖИВЫЕ ЧЕКИ С ФОТО (ИЗ УЧЁТА ПЕРЕВОДОВ)
+    // 3. РАСЧЁТЫ + ЖИВЫЕ ЧЕКИ С ФОТО
     // =========================================================================
     function viewOps() {
-      const defBr = state.user.branch || 'Мехкалон';
-      const supOpts = state.summary.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
       const rcCount = (state.receipts || []).length;
       return `
         <div class="space-y-4">
@@ -558,7 +811,7 @@
               <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">С фото</div><div class="font-extrabold text-sm text-sky-700">${withPhoto}</div></div>
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
-              <input id="rcSearch" value="${esc(ui.rcQ)}" oninput="ui.rcQ=this.value;drawReceipts()" placeholder="Поиск по фирме, получателю, банку, комм..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+              <input value="${esc(ui.rcQ)}" oninput="ui.rcQ=this.value;drawReceipts()" placeholder="Поиск по фирме, получателю, банку..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
               <div class="flex items-center gap-2 text-xs">
                 <select onchange="ui.rcBranch=this.value;drawReceipts()" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 font-semibold">
                   <option value="" ${ui.rcBranch===''?'selected':''}>Все аптеки</option>
@@ -577,9 +830,10 @@
       }
 
       if (ui.opsSub === 'summary') {
+        const canB = state.user.role === 'boss' || state.user.role === 'admin';
         wrap.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs overflow-x-auto">
-            <h3 class="font-bold text-sm mb-2">Общая сводка (Поставки + Чеки + Нал${state.user.role === 'boss' ? ' + Бартер' : ''})</h3>
+            <h3 class="font-bold text-sm mb-2">Общая сводка (Поставки + Чеки + Нал${canB ? ' + Бартер' : ''})</h3>
             <table class="w-full text-xs text-left">
               <thead><tr class="border-b text-slate-500"><th class="py-2 pr-2">Поставщик</th><th class="py-2 px-1 text-right">Накл.</th><th class="py-2 px-1 text-right">Оплач.</th><th class="py-2 pl-1 text-right">Долг</th></tr></thead>
               <tbody class="divide-y divide-slate-100">
@@ -595,12 +849,10 @@
         return;
       }
 
-      // 'manual'
       wrap.innerHTML = `
         <div class="space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
             <h2 class="font-bold text-base">Оплата / Расход (только TJS)</h2>
-            <p class="text-xs text-slate-500">Безнал по чекам подтягивается сам во вкладке «Чеки». Сюда вносите наличные, расходы и обмены.</p>
             <div class="grid grid-cols-2 gap-2.5">
               <select id="oBr" ${state.user.branch ? 'disabled' : ''} class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold">${BRANCHES.map(b => `<option ${b === defBr ? 'selected' : ''}>${b}</option>`).join('')}</select>
               <select id="oType" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>Оплата поставщику</option><option>Расход</option><option>Передача денег</option></select>
@@ -612,7 +864,6 @@
             <input id="oNote" placeholder="Комментарий" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
             <button onclick="saveOp()" class="btn-tap w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">Сохранить (TJS)</button>
           </div>
-
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
             <h3 class="font-bold text-sm">Обмен валюты (RUB / USD → TJS)</h3>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -623,7 +874,6 @@
             </div>
             <button onclick="doExchange()" class="btn-tap w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm">Обменять в кассу TJS</button>
           </div>
-
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
             <h3 class="font-bold text-sm mb-2">Последние ручные операции</h3>
             <div class="divide-y divide-slate-100 text-xs">
@@ -647,19 +897,14 @@
         }
         return true;
       });
-
-      if (!filtered.length) {
-        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Ничего не найдено</div>`;
-        return;
-      }
-
+      if (!filtered.length) { box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Ничего не найдено</div>`; return; }
       box.innerHTML = filtered.slice(0, 120).map((r, idx) => {
         const title = r.supplier || r.recipient || r.account || 'Перевод';
         const thumb = r.receiptUrl ? driveImgUrl(r.receiptUrl) : '';
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center gap-3 shadow-xs">
             ${r.receiptUrl
-              ? `<button onclick="openRcPhoto(${idx})" class="btn-tap shrink-0 w-14 h-16 rounded-xl overflow-hidden border border-sky-200 bg-sky-50 relative group">
+              ? `<button onclick="openRcPhoto(${idx})" class="btn-tap shrink-0 w-14 h-16 rounded-xl overflow-hidden border border-sky-200 bg-sky-50 relative">
                    <img src="${esc(thumb)}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'">
                    <span class="absolute inset-x-0 bottom-0 bg-sky-900/75 text-white text-[9px] font-bold py-0.5 text-center">ЧЕК</span>
                  </button>`
@@ -682,36 +927,24 @@
       window._lastRc = filtered.slice(0, 120);
       if (window.lucide) lucide.createIcons();
     }
-
     function openRcPhoto(idx) {
       const r = (window._lastRc || [])[idx];
       if (!r || !r.receiptUrl) return;
-      const meta = `<b>${esc(r.supplier || r.recipient)}</b> • ${fmt(r.amount, 'TJS')}<br>${esc(r.date)} ${esc(r.time)} • ${esc(r.bank)} • ${esc(r.sender)}${r.opNo ? ' • № ' + esc(r.opNo) : ''}${r.comment ? '<br>' + esc(r.comment) : ''}`;
-      openPhoto('Фото чека перевода', r.receiptUrl, meta);
+      openPhoto('Фото чека перевода', r.receiptUrl, `<b>${esc(r.supplier || r.recipient)}</b> • ${fmt(r.amount, 'TJS')}<br>${esc(r.date)} ${esc(r.time)} • ${esc(r.bank)} • ${esc(r.sender)}${r.comment ? '<br>' + esc(r.comment) : ''}`);
     }
-
     async function saveOp() {
       const p = { branch: document.getElementById('oBr').value, type: document.getElementById('oType').value, wallet: document.getElementById('oWk').value, target: document.getElementById('oTarget').value.trim(), amount: Number(document.getElementById('oAmt').value || 0), note: document.getElementById('oNote').value.trim(), userName: state.user.name };
       if (!p.target || p.amount <= 0) return toast('Укажите сумму и кому/на что', true);
-      try {
-        if (isLive) { state.balances = (await api('addOp', p)).balances; }
-        else { state.balances[p.branch][p.wallet] -= p.amount; state.ops.unshift({ date: today(), time: '12:00', ...p }); }
-        save(); renderContent(); toast('Сохранено');
-      } catch (e) { toast(e.message, true); }
+      try { state.balances = (await api('addOp', p)).balances; save(); renderContent(); toast('Сохранено'); } catch (e) { toast(e.message, true); }
     }
-
     async function doExchange() {
       const p = { branch: document.getElementById('exBr').value, fromWallet: document.getElementById('exFrom').value, fromAmount: Number(document.getElementById('exFAmt').value || 0), toTjs: Number(document.getElementById('exToTjs').value || 0), userName: state.user.name };
       if (p.fromAmount <= 0 || p.toTjs <= 0) return toast('Введите суммы обмена', true);
-      try {
-        if (isLive) { state.balances = (await api('exchange', p)).balances; }
-        else { state.balances[p.branch][p.fromWallet] -= p.fromAmount; state.balances[p.branch].cash_tjs += p.toTjs; }
-        save(); renderContent(); toast('Валюта обменена');
-      } catch (e) { toast(e.message, true); }
+      try { state.balances = (await api('exchange', p)).balances; save(); renderContent(); toast('Валюта обменена'); } catch (e) { toast(e.message, true); }
     }
 
     // =========================================================================
-    // 4. ПОСТАВКИ (КАК В ПРИЛОЖЕНИИ НАКЛАДНЫХ: ФОТО + ДАННЫЕ + ВОЗВРАТЫ)
+    // 4. ПОСТАВКИ (ФОТО НАКЛАДНЫХ + ВОЗВРАТЫ + ОПЛАТЫ)
     // =========================================================================
     function viewSupplies() {
       const invs = (state.supplies && state.supplies.invoices) || [];
@@ -726,7 +959,6 @@
             <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">Сумма</div><div class="font-extrabold text-sm text-emerald-700">${fmt(invSum)}</div></div>
             <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">Возвраты</div><div class="font-extrabold text-sm text-amber-700">${fmt(retSum)}</div></div>
           </div>
-
           <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs text-xs font-bold">
             <button onclick="ui.supSub='invoices';renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='invoices' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">Накладные (${invs.length})</button>
             <button onclick="ui.supSub='returns';renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='returns' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">Возвраты (${rets.length})</button>
@@ -764,27 +996,16 @@
         drawInvoices();
         return;
       }
-
       if (ui.supSub === 'returns') {
         wrap.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2">
             <h3 class="font-bold text-sm">Все возвраты поставщикам</h3>
             <div class="divide-y divide-slate-100 text-xs">
-              ${rets.length ? rets.map(r => `
-                <div class="py-2.5 flex justify-between gap-2">
-                  <div class="min-w-0">
-                    <b class="text-slate-900">${esc(r.item)}</b> <span class="text-slate-500">— ${esc(r.supplier)}</span>
-                    <div class="text-[11px] text-slate-500">${esc(r.date)} • ${r.qty} шт${r.price ? ' × ' + fmt(r.price) : ''}${r.invNo ? ' • ' + esc(r.invNo) : ''}</div>
-                    ${r.note ? `<div class="text-[11px] text-amber-700">${esc(r.note)}</div>` : ''}
-                  </div>
-                  <b class="tabular-nums text-amber-700 shrink-0">${fmt(r.amount, 'TJS')}</b>
-                </div>`).join('') : '<div class="py-4 text-center text-slate-400">Возвратов нет</div>'}
+              ${rets.length ? rets.map(r => `<div class="py-2.5 flex justify-between gap-2"><div class="min-w-0"><b class="text-slate-900">${esc(r.item)}</b> <span class="text-slate-500">— ${esc(r.supplier)}</span><div class="text-[11px] text-slate-500">${esc(r.date)} • ${r.qty} шт${r.price ? ' × ' + fmt(r.price) : ''}${r.invNo ? ' • ' + esc(r.invNo) : ''}</div>${r.note ? `<div class="text-[11px] text-amber-700">${esc(r.note)}</div>` : ''}</div><b class="tabular-nums text-amber-700 shrink-0">${fmt(r.amount, 'TJS')}</b></div>`).join('') : '<div class="py-4 text-center text-slate-400">Возвратов нет</div>'}
             </div>
           </div>`;
         return;
       }
-
-      // 'summary' (Оплаты из таблицы накладных + краткая сводка)
       wrap.innerHTML = `
         <div class="space-y-3">
           <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
@@ -823,12 +1044,7 @@
         }
         return true;
       });
-
-      if (!filtered.length) {
-        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Накладные не найдены</div>`;
-        return;
-      }
-
+      if (!filtered.length) { box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Накладные не найдены</div>`; return; }
       box.innerHTML = filtered.slice(0, 120).map((i, idx) => {
         const thumb = i.photoUrl ? driveImgUrl(i.photoUrl) : '';
         return `
@@ -852,22 +1068,20 @@
       window._lastInv = filtered.slice(0, 120);
       if (window.lucide) lucide.createIcons();
     }
-
     function openInvPhoto(idx) {
       const i = (window._lastInv || [])[idx];
       if (!i || !i.photoUrl) return;
-      const meta = `<b>${esc(i.supplier)}</b> • ${fmt(i.amount, 'TJS')}<br>${esc(i.date)}${i.note ? ' • ' + esc(i.note) : ''}`;
-      openPhoto('Фото накладной', i.photoUrl, meta);
+      openPhoto('Фото накладной', i.photoUrl, `<b>${esc(i.supplier)}</b> • ${fmt(i.amount, 'TJS')}<br>${esc(i.date)}${i.note ? ' • ' + esc(i.note) : ''}`);
     }
 
     // =========================================================================
-    // 5. БАРТЕР (ТОЛЬКО ДЛЯ ШЕФА)
+    // 5. БАРТЕР (ТОЛЬКО ШЕФ И АДМИН)
     // =========================================================================
     function viewBarter() {
       return `
         <div class="space-y-4">
           <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-xs space-y-3">
-            <h2 class="font-bold text-base text-indigo-900">Бартер и скидки (только шеф)</h2>
+            <h2 class="font-bold text-base text-indigo-900">Бартер и скидки (только шеф / админ)</h2>
             <input id="bSup" placeholder="Поставщик *" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
             <div class="grid grid-cols-2 gap-2.5">
               <input id="bAmt" type="number" step="0.01" placeholder="Сумма бартера TJS *" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold">
@@ -893,33 +1107,206 @@
           </div>
         </div>`;
     }
-
     function openBarterPhoto(idx) {
       const b = (state.barter || [])[idx];
       if (!b || !b.photoUrl) return;
       openPhoto('Фото бартера', b.photoUrl, `<b>${esc(b.supplier)}</b> • ${fmt(b.amount, 'TJS')} (${b.discount}%)<br>${esc(b.date)} • ${esc(b.comment || '')}`);
     }
-
     async function saveBarter() {
-      const p = { role: 'boss', supplier: document.getElementById('bSup').value.trim(), amount: Number(document.getElementById('bAmt').value || 0), discount: Number(document.getElementById('bDisc').value || 0), comment: document.getElementById('bCom').value.trim(), photoBase64: barterPhoto };
+      const p = { role: state.user.role, userName: state.user.name, supplier: document.getElementById('bSup').value.trim(), amount: Number(document.getElementById('bAmt').value || 0), discount: Number(document.getElementById('bDisc').value || 0), comment: document.getElementById('bCom').value.trim(), photoBase64: barterPhoto };
       if (!p.supplier || p.amount <= 0) return toast('Укажите поставщика и сумму', true);
+      try { await api('addBarter', p); await refresh(); barterPhoto = ''; toast('Бартер сохранён'); } catch (e) { toast(e.message, true); }
+    }
+
+    // =========================================================================
+    // 6. АДМИН-ПАНЕЛЬ (ДОСТУПЫ, ОДНОРАЗОВЫЕ КОДЫ, ЖУРНАЛ ВХОДОВ)
+    // =========================================================================
+    async function loadAdmin() {
       try {
-        if (isLive) { await api('addBarter', p); await refresh(); }
-        else { state.barter.unshift({ date: today(), time: '12:00', ...p, photoUrl: barterPhoto }); save(); renderContent(); }
-        barterPhoto = ''; toast('Бартер сохранён');
+        const d = await api('adminData', { role: state.user.role });
+        state.admin = { users: d.users || [], codes: d.codes || [], logs: d.logs || [] };
+        save();
+        if (state.tab === 'admin') { document.getElementById('content').innerHTML = viewAdmin(); if (window.lucide) lucide.createIcons(); }
       } catch (e) { toast(e.message, true); }
     }
 
+    function viewAdmin() {
+      const ad = state.admin || { users: [], codes: [], logs: [] };
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs text-xs font-bold">
+            <button onclick="ui.admSub='users';renderContent()" class="btn-tap py-2 rounded-xl ${ui.admSub==='users' ? 'bg-rose-600 text-white' : 'text-slate-600'}">Доступы (${ad.users.length})</button>
+            <button onclick="ui.admSub='codes';renderContent()" class="btn-tap py-2 rounded-xl ${ui.admSub==='codes' ? 'bg-rose-600 text-white' : 'text-slate-600'}">Коды (${ad.codes.filter(c=>c.status==='АКТИВЕН').length})</button>
+            <button onclick="ui.admSub='logs';renderContent()" class="btn-tap py-2 rounded-xl ${ui.admSub==='logs' ? 'bg-rose-600 text-white' : 'text-slate-600'}">Журнал (${ad.logs.length})</button>
+          </div>
+
+          ${ui.admSub === 'users' ? `
+            <div class="space-y-3">
+              ${ad.users.map(u => `
+                <div class="bg-white rounded-2xl border ${u.active ? 'border-slate-200' : 'border-rose-300 bg-rose-50/40'} p-3.5 shadow-xs space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <b class="text-sm text-slate-900">${esc(u.login)}</b>
+                      <span class="ml-1.5 px-1.5 py-0.5 rounded-md ${u.active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-700'} font-bold text-[10px]">${u.active ? 'ОТКРЫТ' : 'ЗАКРЫТ'}</span>
+                      <div class="text-slate-500 mt-0.5">${esc(u.name)} • Роль: ${esc(u.role)} • Пароль: <b>${esc(u.pin)}</b></div>
+                      <div class="text-[11px] text-slate-400">Посл. вход: ${esc(u.lastLogin || '—')} ${u.device ? '• ' + esc(u.device) : ''}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${u.login.toLowerCase() !== 'админ' ? `
+                      <button onclick="adminToggleUser('${esc(u.login)}', ${!u.active})" class="btn-tap px-3 py-1.5 rounded-lg font-bold ${u.active ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">${u.active ? 'Закрыть доступ' : 'Открыть доступ'}</button>
+                    ` : ''}
+                    <button onclick="adminChangePin('${esc(u.login)}')" class="btn-tap px-3 py-1.5 rounded-lg font-semibold bg-slate-100 text-slate-700 border border-slate-200">Сменить пароль</button>
+                    <button onclick="adminGenCodeFor('${esc(u.login)}')" class="btn-tap px-3 py-1.5 rounded-lg font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Выдать код</button>
+                  </div>
+                </div>`).join('')}
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5 text-xs">
+                <h3 class="font-bold text-sm">Добавить нового пользователя</h3>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="nuLogin" placeholder="Логин *" class="rounded-xl border border-slate-300 px-3 py-2">
+                  <input id="nuPin" placeholder="Пароль (от 4)*" class="rounded-xl border border-slate-300 px-3 py-2">
+                  <select id="nuRole" class="rounded-xl border border-slate-300 bg-white px-3 py-2">
+                    <option value="manager">Ответственный</option>
+                    <option value="supply">Снабженец</option>
+                    <option value="boss">Шеф</option>
+                  </select>
+                  <select id="nuBranch" class="rounded-xl border border-slate-300 bg-white px-3 py-2">
+                    <option value="">Все аптеки</option>
+                    ${BRANCHES.map(b => `<option>${b}</option>`).join('')}
+                  </select>
+                </div>
+                <input id="nuName" placeholder="Имя" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <button onclick="adminAddUser()" class="btn-tap w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl">Создать пользователя</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${ui.admSub === 'codes' ? `
+            <div class="space-y-3">
+              <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-xs space-y-2.5 text-xs">
+                <h3 class="font-bold text-sm text-indigo-900">Создать одноразовый код входа</h3>
+                <select id="gcTarget" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 font-semibold">
+                  ${ad.users.filter(u => u.active).map(u => `<option value="${esc(u.login)}">${esc(u.login)} — ${esc(u.name)}</option>`).join('')}
+                </select>
+                <input id="gcNote" placeholder="Комментарий (кому передали)" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <button onclick="adminGenCode()" class="btn-tap w-full bg-indigo-600 text-white font-bold py-3 rounded-xl">Сгенерировать 6-значный код</button>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+                <h3 class="font-bold text-sm">История одноразовых кодов</h3>
+                <div class="divide-y divide-slate-100 text-xs">
+                  ${ad.codes.length ? ad.codes.map(c => `
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                      <div>
+                        <b class="text-sm tracking-widest ${c.status==='АКТИВЕН' ? 'text-indigo-700' : 'text-slate-400 line-through'}">${esc(c.code)}</b>
+                        <span class="ml-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${c.status==='АКТИВЕН' ? 'bg-emerald-50 text-emerald-700' : c.status==='ИСПОЛЬЗОВАН' ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-500'}">${esc(c.status)}</span>
+                        <div class="text-slate-500 mt-0.5">Для: <b>${esc(c.target || 'любого')}</b> • Создан: ${esc(c.created)}</div>
+                        ${c.usedAt ? `<div class="text-[11px] text-sky-700">Использован: ${esc(c.usedAt)} (${esc(c.device)})</div>` : ''}
+                      </div>
+                      ${c.status === 'АКТИВЕН' ? `<button onclick="adminRevokeCode('${esc(c.code)}')" class="btn-tap px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">Отозвать</button>` : ''}
+                    </div>`).join('') : '<div class="py-4 text-center text-slate-400">Кодов ещё нет</div>'}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${ui.admSub === 'logs' ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">Журнал всех входов и попыток</h3>
+                <button onclick="loadAdmin()" class="text-xs font-bold text-emerald-700 underline">Обновить</button>
+              </div>
+              <div class="divide-y divide-slate-100 text-xs">
+                ${ad.logs.length ? ad.logs.map(l => `
+                  <div class="py-2 flex items-start justify-between gap-2">
+                    <div>
+                      <b>${esc(l.login)}</b>
+                      <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${l.status==='УСПЕХ' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${esc(l.status)}</span>
+                      <div class="text-slate-500">${esc(l.date)} ${esc(l.time)} • ${esc(l.device)}</div>
+                      <div class="text-[11px] text-slate-400">${esc(l.details)}</div>
+                    </div>
+                  </div>`).join('') : '<div class="py-4 text-center text-slate-400">Журнал пока пуст</div>'}
+              </div>
+            </div>
+          ` : ''}
+        </div>`;
+    }
+
+    async function adminToggleUser(targetLogin, active) {
+      try { await api('toggleUser', { role: state.user.role, targetLogin, active }); toast(active ? 'Доступ открыт' : 'Доступ закрыт'); loadAdmin(); }
+      catch (e) { toast(e.message, true); }
+    }
+    function adminChangePin(targetLogin) {
+      modal(`Новый пароль: ${targetLogin}`, `
+        <input id="newPinInput" type="text" placeholder="Минимум 4 символа" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-bold">
+        <button onclick="submitNewPin('${esc(targetLogin)}')" class="btn-tap w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs">Сохранить пароль</button>
+      `);
+    }
+    async function submitNewPin(targetLogin) {
+      const newPin = (document.getElementById('newPinInput').value || '').trim();
+      if (newPin.length < 4) return toast('Минимум 4 символа', true);
+      try { await api('setUserPin', { role: state.user.role, targetLogin, newPin }); closeModal(); toast('Пароль обновлён'); loadAdmin(); }
+      catch (e) { toast(e.message, true); }
+    }
+    async function adminGenCode() {
+      const targetLogin = document.getElementById('gcTarget').value;
+      const note = document.getElementById('gcNote').value.trim();
+      try {
+        const res = await api('genCode', { role: state.user.role, targetLogin, note });
+        const waMsg = `Ваш одноразовый код для входа в Аптека Нур (логин: ${targetLogin}): ${res.code}\nСайт: https://antares99bb-svg.github.io/apteka/`;
+        modal('Одноразовый код готов!', `
+          <div class="text-center py-2">
+            <div class="text-3xl font-extrabold tracking-[0.3em] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-2xl py-4">${esc(res.code)}</div>
+            <p class="text-xs text-slate-500 mt-2">Для пользователя: <b>${esc(targetLogin)}</b>. Сработает ровно 1 раз!</p>
+          </div>
+          <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" class="btn-tap block text-center bg-emerald-600 text-white font-bold py-3 rounded-xl text-xs">Отправить в WhatsApp</a>
+        `);
+        loadAdmin();
+      } catch (e) { toast(e.message, true); }
+    }
+    async function adminGenCodeFor(targetLogin) {
+      ui.admSub = 'codes'; renderContent();
+      const sel = document.getElementById('gcTarget');
+      if (sel) sel.value = targetLogin;
+      adminGenCode();
+    }
+    async function adminRevokeCode(code) {
+      try { await api('revokeCode', { role: state.user.role, code }); toast('Код отозван'); loadAdmin(); }
+      catch (e) { toast(e.message, true); }
+    }
+    async function adminAddUser() {
+      const p = {
+        role: state.user.role,
+        login: document.getElementById('nuLogin').value.trim(),
+        pin: document.getElementById('nuPin').value.trim(),
+        uRole: document.getElementById('nuRole').value,
+        branch: document.getElementById('nuBranch').value,
+        name: document.getElementById('nuName').value.trim()
+      };
+      try { await api('addUser', p); toast('Пользователь создан'); loadAdmin(); }
+      catch (e) { toast(e.message, true); }
+    }
+
     document.getElementById('modeNote').innerHTML = isLive
-      ? '<b>Онлайн:</b> подключено к Google Sheets'
-      : '<b>Демо</b> (ПИН: boss 9999, mehk 1111, arom 2222, vit 3333)';
+      ? '<b>Онлайн:</b> защищено • Google Sheets + журнал входов'
+      : '<b>Демо-режим</b>';
     document.getElementById('lgBtn').addEventListener('click', login);
     document.getElementById('btnLogout').addEventListener('click', logout);
     document.getElementById('btnRefresh').addEventListener('click', refresh);
     document.getElementById('modalX').addEventListener('click', closeModal);
     document.getElementById('modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg') closeModal(); });
-    document.getElementById('lgUser').addEventListener('change', e => { if (!isLive) document.getElementById('lgPin').value = PINS[e.target.value] || ''; });
+    document.getElementById('lgPin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    document.getElementById('lgCode').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+    // Если на устройстве включена биометрия и был вход — показываем экран Face ID / отпечаток
+    if (state.user && localStorage.getItem(BIO_KEY)) {
+      const ov = document.getElementById('bioOverlay');
+      document.getElementById('bioUserLbl').textContent = state.user.name + ' (' + state.user.login + ')';
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
     render();
   </script>
 </body>
