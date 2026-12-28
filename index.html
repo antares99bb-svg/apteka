@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#065f46">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Аптека Нур</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -304,7 +307,8 @@
         if (PINS[lg] !== pin) return toast('Неверный ПИН (9999 / 1111 / 2222 / 3333)', true);
         state.user = USERS[lg];
       }
-      state.tab = 'cash'; save(); render();
+      state.tab = 'cash'; save(); if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+    render();
     }
 
     async function refresh() {
@@ -356,7 +360,8 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function go(t) { state.tab = t; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function go(t) { state.tab = t; save(); if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+    render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
     function renderContent() {
       const c = document.getElementById('content');
@@ -914,6 +919,7 @@
     document.getElementById('modalX').addEventListener('click', closeModal);
     document.getElementById('modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg') closeModal(); });
     document.getElementById('lgUser').addEventListener('change', e => { if (!isLive) document.getElementById('lgPin').value = PINS[e.target.value] || ''; });
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
     render();
   </script>
 </body>
