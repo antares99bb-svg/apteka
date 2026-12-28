@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#065f46">
+  <title>Аптека Нур</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(16,185,129,.2); border-color: #059669; }
+    .btn-tap:active { transform: scale(.98); }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md hidden"></div>
+
+  <!-- МОДАЛЬНОЕ ОКНО (для фото накладных, фото чеков и результатов смены) -->
+  <div id="modalBg" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-sm sm:text-base text-slate-900 truncate pr-2"></h3>
+        <button id="modalX" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="modalBody" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ВХОД -->
+  <div id="loginBox" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-5">
+      <div class="text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg mb-3">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <h1 class="text-xl font-extrabold text-slate-900">Аптека Нур</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Единая система управления</p>
+      </div>
+      <div class="space-y-3">
+        <select id="lgUser" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-sm font-semibold">
+          <option value="boss">boss — Шеф (всё + Бартер)</option>
+          <option value="mehk">mehk — Мехкалон</option>
+          <option value="arom">arom — Аромат</option>
+          <option value="vit">vit — Витамин</option>
+        </select>
+        <input id="lgPin" type="password" inputmode="numeric" value="9999" placeholder="ПИН-код" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-bold tracking-widest">
+        <button id="lgBtn" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg">Войти</button>
+      </div>
+      <div id="modeNote" class="text-[11px] text-center bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ПРИЛОЖЕНИЕ -->
+  <div id="appBox" class="hidden min-h-screen flex flex-col max-w-4xl mx-auto bg-slate-50 shadow-xl">
+    <header class="sticky top-0 z-30 bg-emerald-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+      <div class="min-w-0">
+        <div id="hdrName" class="font-bold text-sm truncate">Аптека Нур</div>
+        <div id="hdrSub" class="text-[11px] text-emerald-200 truncate"></div>
+      </div>
+      <div class="flex gap-1.5">
+        <button id="btnRefresh" class="btn-tap p-2 rounded-lg bg-white/15" title="Обновить"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+        <button id="btnLogout" class="btn-tap p-2 rounded-lg bg-white/15" title="Выйти"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+      </div>
+    </header>
+    <main id="content" class="flex-1 p-4 pb-24 space-y-4"></main>
+    <nav id="nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl z-30 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_16px_rgba(15,23,42,.06)]"></nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ВСТАВЬТЕ СЮДА ССЫЛКУ .../exec ИЗ ВАШЕГО Code.gs (Apps Script)
+    // Пока пусто '' — работает понятный демо-режим для проверки
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzQ4nQ6ZZHKJ1cPiLsfXiTwdzKdydALr0k30dppwGOZWRoFBm7O-JDBi989UOS8KMad/exec';
+
+    const isLive = Boolean(API_URL && API_URL.startsWith('https://'));
+    const BRANCHES = ['Мехкалон', 'Аромат', 'Витамин'];
+    const MEHK = ['Мунир', 'Сабохат', 'Мухаммад'];
+    const PINS = { boss: '9999', mehk: '1111', arom: '2222', vit: '3333' };
+    const USERS = {
+      boss: { login: 'boss', role: 'boss', branch: null, name: 'Шеф' },
+      mehk: { login: 'mehk', role: 'manager', branch: 'Мехкалон', name: 'Менеджер Мехкалон' },
+      arom: { login: 'arom', role: 'manager', branch: 'Аромат', name: 'Менеджер Аромат' },
+      vit:  { login: 'vit',  role: 'manager', branch: 'Витамин', name: 'Менеджер Витамин' }
+    };
+    const KEY = 'nur_clean_v2';
+
+    const today = () => {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    };
+    const fmt = (n, u) => Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + (u ? ' ' + u : '');
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    // Преобразует любую ссылку Google Drive в прямую картинку (thumbnail)
+    function driveImgUrl(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      if (s.startsWith('data:image/')) return s;
+      const m1 = s.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+      if (m1) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w1200`;
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+      if (m2) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w1200`;
+      return s;
+    }
+
+    // Демо-картинки (SVG) для проверки предпросмотра фото без интернета
+    function demoDocSvg(title, sub, amount, color) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="680" viewBox="0 0 520 680">
+        <rect width="520" height="680" fill="#f8fafc"/>
+        <rect x="28" y="28" width="464" height="624" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <rect x="28" y="28" width="464" height="92" rx="18" fill="${color}"/>
+        <text x="260" y="72" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="24" font-weight="bold">${title}</text>
+        <text x="260" y="100" text-anchor="middle" fill="#e2e8f0" font-family="Arial,sans-serif" font-size="14">${sub}</text>
+        <line x1="56" y1="165" x2="464" y2="165" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="56" y="205" fill="#475569" font-family="Arial,sans-serif" font-size="16">Позиция 1: Препараты (опт)</text>
+        <line x1="56" y1="230" x2="464" y2="230" stroke="#f1f5f9" stroke-width="2"/>
+        <text x="56" y="270" fill="#475569" font-family="Arial,sans-serif" font-size="16">Позиция 2: Витамины и БАД</text>
+        <line x1="56" y1="295" x2="464" y2="295" stroke="#f1f5f9" stroke-width="2"/>
+        <text x="56" y="335" fill="#475569" font-family="Arial,sans-serif" font-size="16">Позиция 3: Расходники</text>
+        <line x1="56" y1="420" x2="464" y2="420" stroke="#cbd5e1" stroke-dasharray="6,6" stroke-width="2"/>
+        <text x="56" y="480" fill="#64748b" font-family="Arial,sans-serif" font-size="18">ИТОГО К ОПЛАТЕ:</text>
+        <text x="464" y="482" text-anchor="end" fill="#0f172a" font-family="Arial,sans-serif" font-size="30" font-weight="bold">${amount}</text>
+        <text x="260" y="605" text-anchor="middle" fill="#94a3b8" font-family="Arial,sans-serif" font-size="13">Демо-фото (в живой работе здесь фото из Google Диска)</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function demoState() {
+      const t = today();
+      return {
+        user: null, tab: 'cash', salaryPct: 1.5,
+        balances: {
+          'Мехкалон': { cash_tjs: 4500, card_tjs: 6200, rub: 15000, usd: 200 },
+          'Аромат':   { cash_tjs: 2700, card_tjs: 3100, rub: 5000,  usd: 50  },
+          'Витамин':  { cash_tjs: 3100, card_tjs: 4400, rub: 8000,  usd: 100 }
+        },
+        closedDates: {},
+        ops: [
+          { date: t, time: '14:10', branch: 'Мехкалон', type: 'Оплата поставщику', wallet: 'cash_tjs', target: 'Акмал', amount: 800, note: 'наличные', who: 'Менеджер Мехкалон' }
+        ],
+        receipts: [
+          {
+            date: t, time: '15:20', bank: 'Душанбе Сити', opNo: 'DC-884120',
+            sender: 'Карта *9180', recipient: 'Сухроб КРКА', account: '992900112233',
+            supplier: 'КРКА', branch: 'Мехкалон', amount: 5400, fee: 0, status: 'Успешно',
+            comment: 'Оплата за партию декабря',
+            receiptUrl: demoDocSvg('ЧЕК ПЕРЕВОДА', 'Душанбе Сити • *9180 → Сухроб КРКА', '5 400 TJS', '#0369a1')
+          },
+          {
+            date: t, time: '11:45', bank: 'Алиф Моби', opNo: 'AL-551902',
+            sender: 'Карта *9421', recipient: 'Акмал', account: '992905004816',
+            supplier: 'Акмал', branch: 'Мехкалон', amount: 3200, fee: 0, status: 'Успешно',
+            comment: 'Закрытие долга',
+            receiptUrl: demoDocSvg('ЧЕК ПЕРЕВОДА', 'Алиф Моби • *9421 → Акмал', '3 200 TJS', '#0f766e')
+          },
+          {
+            date: t, time: '09:12', bank: 'Душанбе Сити', opNo: 'DC-883015',
+            sender: 'Карта *1846', recipient: '992901091904', account: '992901091904',
+            supplier: '', branch: '', amount: 4100, fee: 0, status: 'Успешно',
+            comment: 'Не привязана карта и фирма',
+            receiptUrl: demoDocSvg('ЧЕК ПЕРЕВОДА', 'Душанбе Сити • *1846 → 992901091904', '4 100 TJS', '#b45309')
+          }
+        ],
+        barter: [
+          {
+            date: t, time: '11:00', supplier: 'Сафо фарм', amount: 1500, discount: 10,
+            comment: 'Обмен по договору шефа',
+            photoUrl: demoDocSvg('ФОТО БАРТЕРА', 'Сафо фарм • скидка 10%', '1 500 TJS', '#4338ca')
+          }
+        ],
+        supplies: {
+          invoices: [
+            {
+              date: t, supplier: 'Пойтахт', amount: 10173, note: '№ 198635',
+              photoUrl: demoDocSvg('НАКЛАДНАЯ', 'Пойтахт • № 198635', '10 173 TJS', '#065f46')
+            },
+            {
+              date: t, supplier: 'Табобат', amount: 7972.5, note: '№ 156487',
+              photoUrl: demoDocSvg('НАКЛАДНАЯ', 'Табобат • № 156487', '7 972,50 TJS', '#047857')
+            },
+            {
+              date: t, supplier: 'Вита', amount: 4320, note: 'Без фото (тест)', photoUrl: ''
+            }
+          ],
+          returns: [
+            { date: t, supplier: 'Вита', invNo: '№ AN1718', item: 'Гломерит №100', qty: 2, price: 440, amount: 880, note: 'Срок годности' },
+            { date: t, supplier: 'Акмал', invNo: '№ 4421', item: 'Нурофен детский', qty: 3, price: 65, amount: 195, note: 'Поврежд. упаковка' }
+          ],
+          invPayments: [
+            { date: t, supplier: 'Актив', amount: 30000, method: 'Наличные', note: 'Аванс' }
+          ]
+        },
+        summary: [
+          { name: 'Пойтахт', count: 12, invoices: 46429, returns: 368, disc: 15, paid: 146253, barter: 0, debt: -107101.15 },
+          { name: 'Табобат', count: 18, invoices: 74393.1, returns: 320.4, disc: 15, paid: 0, barter: 0, debt: 62961.8 },
+          { name: 'Сафо фарм', count: 9, invoices: 31108.5, returns: 0, disc: 0, paid: 0, barter: 1500, debt: 29608.5 },
+          { name: 'Акмал', count: 14, invoices: 42668.7, returns: 634.08, disc: 0, paid: 38157.3, barter: 0, debt: 3877.32 },
+          { name: 'Вита', count: 7, invoices: 19314, returns: 1020, disc: 0, paid: 29467, barter: 0, debt: -11173 }
+        ]
+      };
+    }
+
+    let state = (() => {
+      try {
+        const r = localStorage.getItem(KEY);
+        if (!r) return demoState();
+        const parsed = JSON.parse(r);
+        if (!parsed.receipts) parsed.receipts = demoState().receipts;
+        if (!parsed.supplies || !parsed.supplies.invPayments) parsed.supplies = { ...demoState().supplies, ...(parsed.supplies || {}) };
+        return parsed;
+      } catch (e) { return demoState(); }
+    })();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+    let barterPhoto = '';
+
+    // Локальные подвкладки и фильтры (не сбрасываются при вводе)
+    let ui = {
+      opsSub: 'receipts',      // 'summary' | 'receipts' | 'manual'
+      supSub: 'invoices',      // 'invoices' | 'returns' | 'summary'
+      invQ: '', invSup: '', invPhotoOnly: false,
+      rcQ: '', rcBranch: '', rcPhotoOnly: false
+    };
+
+    async function api(action, payload = {}) {
+      const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || 'Ошибка сервера');
+      return d;
+    }
+
+    function toast(msg, err = false) {
+      const el = document.getElementById('toast');
+      el.innerHTML = `<div class="${err ? 'bg-rose-600' : 'bg-emerald-700'} text-white rounded-xl px-4 py-3 shadow-lg text-sm font-medium text-center">${esc(msg)}</div>`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function modal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      const bg = document.getElementById('modalBg');
+      bg.classList.remove('hidden'); bg.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() {
+      const bg = document.getElementById('modalBg');
+      bg.classList.add('hidden'); bg.classList.remove('flex');
+    }
+
+    // Просмотр фото (накладная, чек перевода, бартер) прямо внутри приложения
+    function openPhoto(title, url, meta = '') {
+      const imgSrc = driveImgUrl(url);
+      const isData = String(url || '').startsWith('data:image/');
+      modal(title, `
+        ${meta ? `<div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5">${meta}</div>` : ''}
+        <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center min-h-[220px]">
+          <img src="${esc(imgSrc)}" alt="${esc(title)}" class="w-full max-h-[65vh] object-contain"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div style="display:none" class="p-6 text-center text-xs text-slate-500">
+            Не удалось показать превью (проверьте доступ к файлу на Google Диске). Нажмите кнопку ниже, чтобы открыть оригинал.
+          </div>
+        </div>
+        ${!isData && url ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="btn-tap flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs">
+          <i data-lucide="external-link" class="w-4 h-4"></i> Открыть оригинал в Google Диске
+        </a>` : ''}
+      `);
+    }
+
+    function compressImg(inp, prevId) {
+      const f = inp.files && inp.files[0];
+      const p = document.getElementById(prevId);
+      if (!f) { barterPhoto = ''; if (p) p.innerHTML = ''; return; }
+      const fr = new FileReader();
+      fr.onload = ev => {
+        const im = new Image();
+        im.onload = () => {
+          const c = document.createElement('canvas'), max = 1000;
+          let w = im.width, h = im.height;
+          if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+          c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+          barterPhoto = c.toDataURL('image/jpeg', 0.5);
+          if (p) p.innerHTML = `<img src="${barterPhoto}" class="mt-2 w-20 h-20 object-cover rounded-xl border border-indigo-200">`;
+        };
+        im.src = ev.target.result;
+      };
+      fr.readAsDataURL(f);
+    }
+
+    // AUTH
+    async function login() {
+      const lg = document.getElementById('lgUser').value, pin = document.getElementById('lgPin').value.trim();
+      if (isLive) {
+        try {
+          const res = await api('login', { login: lg, pin });
+          state.user = res.user;
+          await refresh();
+        } catch (e) { return toast(e.message, true); }
+      } else {
+        if (PINS[lg] !== pin) return toast('Неверный ПИН (9999 / 1111 / 2222 / 3333)', true);
+        state.user = USERS[lg];
+      }
+      state.tab = 'cash'; save(); render();
+    }
+
+    async function refresh() {
+      if (!isLive || !state.user) return toast('Демо-режим: данные локальные');
+      try {
+        const d = await api('loadAll', { role: state.user.role });
+        state.balances = d.balances;
+        state.supplies = d.supplies;
+        state.receipts = d.receipts || [];
+        state.summary = d.summary;
+        state.ops = d.ops;
+        state.barter = d.barter;
+        state.salaryPct = d.salaryPct || 1.5;
+        save(); renderContent(); toast('Обновлено из Google Таблиц');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function logout() {
+      state.user = null; save();
+      document.getElementById('appBox').classList.add('hidden');
+      document.getElementById('loginBox').classList.remove('hidden');
+    }
+
+    function render() {
+      if (!state.user) {
+        document.getElementById('loginBox').classList.remove('hidden');
+        document.getElementById('appBox').classList.add('hidden');
+        return;
+      }
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('appBox').classList.remove('hidden');
+      document.getElementById('hdrName').textContent = state.user.name;
+      document.getElementById('hdrSub').textContent = (state.user.branch ? 'Нур / ' + state.user.branch : 'Все 3 аптеки') + (isLive ? ' • Онлайн' : ' • Демо');
+
+      const items = [
+        { id: 'cash', label: 'Кассы', icon: 'wallet' },
+        { id: 'shift', label: 'Смена', icon: 'clipboard-check' },
+        { id: 'ops', label: 'Расчёты', icon: 'arrow-left-right' },
+        { id: 'sup', label: 'Поставки', icon: 'package' }
+      ];
+      if (state.user.role === 'boss') items.push({ id: 'barter', label: 'Бартер', icon: 'handshake' });
+
+      document.getElementById('nav').innerHTML = items.map(i => `
+        <button onclick="go('${i.id}')" class="btn-tap flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl ${state.tab === i.id ? (i.id === 'barter' ? 'text-indigo-700 bg-indigo-50 font-bold' : 'text-emerald-700 bg-emerald-50 font-bold') : 'text-slate-500'}">
+          <i data-lucide="${i.icon}" class="w-5 h-5"></i>
+          <span class="text-[11px]">${i.label}</span>
+        </button>`).join('');
+      renderContent();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function go(t) { state.tab = t; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function renderContent() {
+      const c = document.getElementById('content');
+      if (state.tab === 'cash') c.innerHTML = viewCash();
+      else if (state.tab === 'shift') { c.innerHTML = viewShift(); calcShift(); }
+      else if (state.tab === 'ops') { c.innerHTML = viewOps(); renderOpsSub(); }
+      else if (state.tab === 'sup') { c.innerHTML = viewSupplies(); renderSupSub(); }
+      else if (state.tab === 'barter') c.innerHTML = viewBarter();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 1. КАССЫ
+    // =========================================================================
+    function viewCash() {
+      const show = state.user.branch ? [state.user.branch] : BRANCHES;
+      return `
+        <div class="space-y-3">
+          ${show.map(b => {
+            const w = state.balances[b] || { cash_tjs: 0, card_tjs: 0, rub: 0, usd: 0 };
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="font-bold text-slate-900">Нур / ${b}</span>
+                  <span class="text-xs font-bold text-emerald-700">${fmt(w.cash_tjs + w.card_tjs, 'TJS')}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2.5"><div class="text-emerald-700">Наличные TJS</div><div class="font-extrabold text-sm mt-0.5">${fmt(w.cash_tjs, 'TJS')}</div></div>
+                  <div class="bg-sky-50 border border-sky-100 rounded-xl p-2.5"><div class="text-sky-700">Карта TJS</div><div class="font-extrabold text-sm mt-0.5">${fmt(w.card_tjs, 'TJS')}</div></div>
+                  <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5"><div class="text-amber-700">Рубли (до обмена)</div><div class="font-bold text-sm mt-0.5">${fmt(w.rub, '₽')}</div></div>
+                  <div class="bg-violet-50 border border-violet-100 rounded-xl p-2.5"><div class="text-violet-700">Доллары (до обмена)</div><div class="font-bold text-sm mt-0.5">${fmt(w.usd, '$')}</div></div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    // =========================================================================
+    // 2. ЗАКРЫТИЕ СМЕНЫ (ТОЧНО ПОД ВАШИ КОЛОНКИ A:V + 1,5%)
+    // =========================================================================
+    function viewShift() {
+      const defBr = state.user.branch || 'Мехкалон';
+      const isMehk = defBr === 'Мехкалон';
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
+          <div>
+            <h2 class="font-bold text-base">Закрытие смены (A:V)</h2>
+            <p class="text-xs text-slate-500">1 запись в день • После сохранения строка блокируется • % продажи: <b>${state.salaryPct}%</b></p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Дата</label>
+              <input id="sDate" type="date" value="${today()}" class="w-full mt-1 rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Филиал</label>
+              <select id="sBranch" ${state.user.branch ? 'disabled' : ''} onchange="togglePhField()" class="w-full mt-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold">
+                ${BRANCHES.map(b => `<option value="${b}" ${b === defBr ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div id="phFieldWrap">${phInputHtml(isMehk)}</div>
+
+          <div class="border-t pt-3 space-y-2">
+            <div class="text-xs font-bold text-emerald-700 uppercase">Фактические данные из аптеки</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+              <label>Наличные<input id="fCash" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2 font-bold"></label>
+              <label>Карта ДС<input id="fDC" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2 font-bold"></label>
+              <label>Карта Алиф<input id="fAlif" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2 font-bold"></label>
+              <label>Вне программы<input id="fOff" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2"></label>
+              <label>Погашение долга<input id="fDebt" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2"></label>
+              <label>Возвраты (расх.)<input id="fRet" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2"></label>
+              <label class="col-span-2 sm:col-span-3">Другие расходы<input id="fOth" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2"></label>
+            </div>
+          </div>
+
+          <div class="border-t pt-3 space-y-2">
+            <div class="text-xs font-bold text-sky-700 uppercase">Данные из программы компьютера</div>
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+              <label>Наличные<input id="pCash" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2 font-bold"></label>
+              <label>Карта ДС<input id="pDC" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2 font-bold"></label>
+              <label>Карта Алиф<input id="pAlif" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2 font-bold"></label>
+            </div>
+          </div>
+
+          <div class="border-t pt-3 space-y-2">
+            <div class="text-xs font-bold text-indigo-700 uppercase">Заработок работника</div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <label>Бонус<input id="sBonus" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2"></label>
+              <label>Штрафы<input id="sPen" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-2"></label>
+            </div>
+          </div>
+
+          <div id="shiftTotals" class="rounded-xl p-3 bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+
+          <button onclick="saveShift()" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg">Сохранить смену и заблокировать</button>
+        </div>`;
+    }
+
+    function phInputHtml(isMehk) {
+      if (isMehk) {
+        return `<label class="text-xs font-semibold text-slate-600">Фармацевт (Мехкалон)</label>
+          <select id="sPh" class="w-full mt-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
+            ${MEHK.map(n => `<option value="${n}">${n}</option>`).join('')}
+          </select>`;
+      }
+      return `<label class="text-xs font-semibold text-slate-600">Имя работника (вручную) *</label>
+        <input id="sPh" type="text" placeholder="Введите имя фармацевта" class="w-full mt-1 rounded-xl border border-slate-300 px-3 py-2 text-sm">`;
+    }
+    function togglePhField() {
+      const br = document.getElementById('sBranch').value;
+      document.getElementById('phFieldWrap').innerHTML = phInputHtml(br === 'Мехкалон');
+    }
+    const g = id => Number(document.getElementById(id)?.value || 0);
+    function calcShift() {
+      const factWith = g('fCash') + g('fDC') + g('fAlif') + g('fOff') + g('fDebt') + g('fRet') + g('fOth');
+      const progTot = g('pCash') + g('pDC') + g('pAlif');
+      const diff = factWith - progTot;
+      const pct = Math.round(factWith * (state.salaryPct / 100) * 100) / 100;
+      const sal = pct + g('sBonus') - g('sPen');
+      const box = document.getElementById('shiftTotals');
+      if (!box) return;
+      box.innerHTML = `
+        <div><span class="text-slate-500">Факт (с расх.)</span><div class="font-bold text-sm">${fmt(factWith, 'TJS')}</div></div>
+        <div><span class="text-slate-500">Программа</span><div class="font-bold text-sm">${fmt(progTot, 'TJS')}</div></div>
+        <div><span class="text-slate-500">Разница</span><div class="font-extrabold text-sm ${Math.abs(diff) < 0.01 ? 'text-emerald-700' : 'text-rose-600'}">${diff > 0 ? '+' : ''}${fmt(diff, 'TJS')}</div></div>
+        <div><span class="text-slate-500">Зарплата (${state.salaryPct}%)</span><div class="font-bold text-sm text-indigo-700">${fmt(sal, 'TJS')}</div></div>`;
+    }
+
+    async function saveShift() {
+      const br = document.getElementById('sBranch').value;
+      const ph = (document.getElementById('sPh').value || '').trim();
+      const date = document.getElementById('sDate').value;
+      if (!ph) return toast('Укажите имя фармацевта', true);
+      const p = {
+        date, branch: br, pharmacist: ph,
+        factCash: g('fCash'), factDC: g('fDC'), factAlif: g('fAlif'), offProg: g('fOff'), debtRepay: g('fDebt'),
+        retExp: g('fRet'), othExp: g('fOth'), progCash: g('pCash'), progDC: g('pDC'), progAlif: g('pAlif'),
+        bonus: g('sBonus'), penalty: g('sPen')
+      };
+      try {
+        if (isLive) {
+          const res = await api('saveShift', p);
+          state.balances = res.balances;
+          save();
+          modal('Смена сохранена и заблокирована', `
+            <p class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">Факт: <b>${fmt(res.factTot, 'TJS')}</b> • Программа: <b>${fmt(res.progTot, 'TJS')}</b> • Разница: <b>${fmt(res.diff, 'TJS')}</b> • Зарплата: <b>${fmt(res.sal, 'TJS')}</b></p>
+            ${res.waText ? `<div class="text-xs font-bold">WhatsApp снабженцу по возвратам:</div><pre class="bg-slate-50 p-2.5 rounded-xl text-[11px] whitespace-pre-wrap">${esc(res.waText)}</pre><a href="https://wa.me/${res.waPhone}?text=${encodeURIComponent(res.waText)}" target="_blank" class="block text-center bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">Открыть WhatsApp</a>` : ''}`);
+        } else {
+          const key = br === 'Мехкалон' ? ph : br;
+          if ((state.closedDates[key] || []).includes(date)) return toast(`Смена за ${date} уже закрыта!`, true);
+          state.closedDates[key] = [...(state.closedDates[key] || []), date];
+          state.balances[br].cash_tjs += p.factCash;
+          state.balances[br].card_tjs += (p.factDC + p.factAlif);
+          save(); toast(`Демо: смена ${key} за ${date} сохранена`);
+        }
+      } catch (e) { toast(e.message, true); }
+    }
+
+    // =========================================================================
+    // 3. ВЗАИМОРАСЧЁТЫ И РАСХОДЫ + ЖИВЫЕ ЧЕКИ С ФОТО (ИЗ УЧЁТА ПЕРЕВОДОВ)
+    // =========================================================================
+    function viewOps() {
+      const defBr = state.user.branch || 'Мехкалон';
+      const supOpts = state.summary.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+      const rcCount = (state.receipts || []).length;
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs text-xs font-bold">
+            <button onclick="ui.opsSub='receipts';renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='receipts' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">Чеки (${rcCount})</button>
+            <button onclick="ui.opsSub='summary';renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='summary' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">Сводка</button>
+            <button onclick="ui.opsSub='manual';renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='manual' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">+ Расход/Обмен</button>
+          </div>
+          <div id="opsSubWrap"></div>
+        </div>`;
+    }
+
+    function renderOpsSub() {
+      const wrap = document.getElementById('opsSubWrap');
+      if (!wrap) return;
+      const defBr = state.user.branch || 'Мехкалон';
+      const supOpts = state.summary.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+
+      if (ui.opsSub === 'receipts') {
+        const list = state.receipts || [];
+        const withPhoto = list.filter(x => x.receiptUrl).length;
+        const sumAll = list.reduce((s, x) => s + Number(x.amount || 0), 0);
+        wrap.innerHTML = `
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">Переводов</div><div class="font-extrabold text-sm">${list.length}</div></div>
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">Сумма</div><div class="font-extrabold text-sm text-emerald-700">${fmt(sumAll)}</div></div>
+              <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">С фото</div><div class="font-extrabold text-sm text-sky-700">${withPhoto}</div></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+              <input id="rcSearch" value="${esc(ui.rcQ)}" oninput="ui.rcQ=this.value;drawReceipts()" placeholder="Поиск по фирме, получателю, банку, комм..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+              <div class="flex items-center gap-2 text-xs">
+                <select onchange="ui.rcBranch=this.value;drawReceipts()" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 font-semibold">
+                  <option value="" ${ui.rcBranch===''?'selected':''}>Все аптеки</option>
+                  ${BRANCHES.map(b => `<option value="${b}" ${ui.rcBranch===b?'selected':''}>${b}</option>`).join('')}
+                  <option value="__none__" ${ui.rcBranch==='__none__'?'selected':''}>Без привязки карты</option>
+                </select>
+                <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 whitespace-nowrap cursor-pointer">
+                  <input type="checkbox" ${ui.rcPhotoOnly?'checked':''} onchange="ui.rcPhotoOnly=this.checked;drawReceipts()"> С фото
+                </label>
+              </div>
+            </div>
+            <div id="rcList" class="space-y-2.5"></div>
+          </div>`;
+        drawReceipts();
+        return;
+      }
+
+      if (ui.opsSub === 'summary') {
+        wrap.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs overflow-x-auto">
+            <h3 class="font-bold text-sm mb-2">Общая сводка (Поставки + Чеки + Нал${state.user.role === 'boss' ? ' + Бартер' : ''})</h3>
+            <table class="w-full text-xs text-left">
+              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-2">Поставщик</th><th class="py-2 px-1 text-right">Накл.</th><th class="py-2 px-1 text-right">Оплач.</th><th class="py-2 pl-1 text-right">Долг</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.summary.map(r => `<tr>
+                  <td class="py-2 pr-2 font-bold">${esc(r.name)}${r.disc ? ` <span class="text-[10px] text-emerald-700 font-semibold">-${r.disc}%</span>` : ''}</td>
+                  <td class="py-2 px-1 text-right tabular-nums">${fmt(r.invoices)}</td>
+                  <td class="py-2 px-1 text-right tabular-nums text-emerald-700">${fmt(r.paid)}</td>
+                  <td class="py-2 pl-1 text-right tabular-nums font-extrabold ${r.debt > 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmt(r.debt, 'TJS')}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      // 'manual'
+      wrap.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+            <h2 class="font-bold text-base">Оплата / Расход (только TJS)</h2>
+            <p class="text-xs text-slate-500">Безнал по чекам подтягивается сам во вкладке «Чеки». Сюда вносите наличные, расходы и обмены.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="oBr" ${state.user.branch ? 'disabled' : ''} class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold">${BRANCHES.map(b => `<option ${b === defBr ? 'selected' : ''}>${b}</option>`).join('')}</select>
+              <select id="oType" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>Оплата поставщику</option><option>Расход</option><option>Передача денег</option></select>
+              <select id="oWk" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="cash_tjs">Наличные TJS</option><option value="card_tjs">Карта TJS</option></select>
+              <input id="oAmt" type="number" step="0.01" placeholder="Сумма TJS *" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold">
+            </div>
+            <input id="oTarget" list="supList" placeholder="Поставщик или статья расхода *" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+            <datalist id="supList">${supOpts}</datalist>
+            <input id="oNote" placeholder="Комментарий" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+            <button onclick="saveOp()" class="btn-tap w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">Сохранить (TJS)</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+            <h3 class="font-bold text-sm">Обмен валюты (RUB / USD → TJS)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <select id="exBr" ${state.user.branch ? 'disabled' : ''} class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2">${BRANCHES.map(b => `<option ${b === defBr ? 'selected' : ''}>${b}</option>`).join('')}</select>
+              <select id="exFrom" class="rounded-xl border border-slate-300 bg-white px-2.5 py-2"><option value="usd">USD</option><option value="rub">RUB</option></select>
+              <input id="exFAmt" type="number" step="0.01" placeholder="Отдали" class="rounded-xl border border-slate-300 px-2.5 py-2 font-bold">
+              <input id="exToTjs" type="number" step="0.01" placeholder="Получили TJS" class="rounded-xl border border-slate-300 px-2.5 py-2 font-bold">
+            </div>
+            <button onclick="doExchange()" class="btn-tap w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm">Обменять в кассу TJS</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <h3 class="font-bold text-sm mb-2">Последние ручные операции</h3>
+            <div class="divide-y divide-slate-100 text-xs">
+              ${(state.ops || []).length ? state.ops.map(o => `<div class="py-2 flex justify-between gap-2"><div><b>${esc(o.target)}</b> • ${esc(o.branch)}<div class="text-slate-500">${esc(o.date)} ${esc(o.time)} • ${esc(o.type)}${o.note ? ' • ' + esc(o.note) : ''}</div></div><b class="tabular-nums text-rose-600">-${fmt(o.amount, 'TJS')}</b></div>`).join('') : '<div class="py-3 text-slate-400 text-center">Пока пусто</div>'}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function drawReceipts() {
+      const box = document.getElementById('rcList');
+      if (!box) return;
+      const q = (ui.rcQ || '').trim().toLowerCase();
+      const filtered = (state.receipts || []).filter(r => {
+        if (ui.rcPhotoOnly && !r.receiptUrl) return false;
+        if (ui.rcBranch === '__none__' && r.branch) return false;
+        if (ui.rcBranch && ui.rcBranch !== '__none__' && r.branch !== ui.rcBranch) return false;
+        if (q) {
+          const hay = [r.supplier, r.recipient, r.account, r.bank, r.sender, r.comment, r.opNo, r.date].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Ничего не найдено</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.slice(0, 120).map((r, idx) => {
+        const title = r.supplier || r.recipient || r.account || 'Перевод';
+        const thumb = r.receiptUrl ? driveImgUrl(r.receiptUrl) : '';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center gap-3 shadow-xs">
+            ${r.receiptUrl
+              ? `<button onclick="openRcPhoto(${idx})" class="btn-tap shrink-0 w-14 h-16 rounded-xl overflow-hidden border border-sky-200 bg-sky-50 relative group">
+                   <img src="${esc(thumb)}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'">
+                   <span class="absolute inset-x-0 bottom-0 bg-sky-900/75 text-white text-[9px] font-bold py-0.5 text-center">ЧЕК</span>
+                 </button>`
+              : `<div class="shrink-0 w-14 h-16 rounded-xl border border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center text-slate-400 text-[9px]"><i data-lucide="image-off" class="w-4 h-4 mb-0.5"></i>нет фото</div>`}
+            <div class="min-w-0 flex-1 text-xs space-y-0.5">
+              <div class="flex items-start justify-between gap-2">
+                <b class="text-slate-900 truncate">${esc(title)}</b>
+                <b class="text-sky-700 tabular-nums shrink-0">${fmt(r.amount, 'TJS')}</b>
+              </div>
+              <div class="text-slate-500 flex flex-wrap items-center gap-1.5">
+                <span>${esc(r.date)} ${esc(r.time)}</span>
+                ${r.bank ? `<span>• ${esc(r.bank)}</span>` : ''}
+                ${r.branch ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold text-[10px]">${esc(r.branch)}</span>`
+                           : `<span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold text-[10px]">Без карты</span>`}
+              </div>
+              <div class="text-[11px] text-slate-500 truncate">${esc(r.sender)}${r.opNo ? ' • № ' + esc(r.opNo) : ''}${r.comment ? ' • ' + esc(r.comment) : ''}</div>
+            </div>
+          </div>`;
+      }).join('');
+      window._lastRc = filtered.slice(0, 120);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openRcPhoto(idx) {
+      const r = (window._lastRc || [])[idx];
+      if (!r || !r.receiptUrl) return;
+      const meta = `<b>${esc(r.supplier || r.recipient)}</b> • ${fmt(r.amount, 'TJS')}<br>${esc(r.date)} ${esc(r.time)} • ${esc(r.bank)} • ${esc(r.sender)}${r.opNo ? ' • № ' + esc(r.opNo) : ''}${r.comment ? '<br>' + esc(r.comment) : ''}`;
+      openPhoto('Фото чека перевода', r.receiptUrl, meta);
+    }
+
+    async function saveOp() {
+      const p = { branch: document.getElementById('oBr').value, type: document.getElementById('oType').value, wallet: document.getElementById('oWk').value, target: document.getElementById('oTarget').value.trim(), amount: Number(document.getElementById('oAmt').value || 0), note: document.getElementById('oNote').value.trim(), userName: state.user.name };
+      if (!p.target || p.amount <= 0) return toast('Укажите сумму и кому/на что', true);
+      try {
+        if (isLive) { state.balances = (await api('addOp', p)).balances; }
+        else { state.balances[p.branch][p.wallet] -= p.amount; state.ops.unshift({ date: today(), time: '12:00', ...p }); }
+        save(); renderContent(); toast('Сохранено');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function doExchange() {
+      const p = { branch: document.getElementById('exBr').value, fromWallet: document.getElementById('exFrom').value, fromAmount: Number(document.getElementById('exFAmt').value || 0), toTjs: Number(document.getElementById('exToTjs').value || 0), userName: state.user.name };
+      if (p.fromAmount <= 0 || p.toTjs <= 0) return toast('Введите суммы обмена', true);
+      try {
+        if (isLive) { state.balances = (await api('exchange', p)).balances; }
+        else { state.balances[p.branch][p.fromWallet] -= p.fromAmount; state.balances[p.branch].cash_tjs += p.toTjs; }
+        save(); renderContent(); toast('Валюта обменена');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    // =========================================================================
+    // 4. ПОСТАВКИ (КАК В ПРИЛОЖЕНИИ НАКЛАДНЫХ: ФОТО + ДАННЫЕ + ВОЗВРАТЫ)
+    // =========================================================================
+    function viewSupplies() {
+      const invs = (state.supplies && state.supplies.invoices) || [];
+      const rets = (state.supplies && state.supplies.returns) || [];
+      const invSum = invs.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const retSum = rets.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const withPhoto = invs.filter(x => x.photoUrl).length;
+      return `
+        <div class="space-y-3">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">Накладных</div><div class="font-extrabold text-sm">${invs.length} <span class="text-[10px] text-slate-400">(${withPhoto} фото)</span></div></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">Сумма</div><div class="font-extrabold text-sm text-emerald-700">${fmt(invSum)}</div></div>
+            <div class="bg-white rounded-xl border border-slate-200 p-2.5"><div class="text-[10px] text-slate-500">Возвраты</div><div class="font-extrabold text-sm text-amber-700">${fmt(retSum)}</div></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs text-xs font-bold">
+            <button onclick="ui.supSub='invoices';renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='invoices' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">Накладные (${invs.length})</button>
+            <button onclick="ui.supSub='returns';renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='returns' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">Возвраты (${rets.length})</button>
+            <button onclick="ui.supSub='summary';renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='summary' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">Оплаты / Итого</button>
+          </div>
+          <div id="supSubWrap"></div>
+        </div>`;
+    }
+
+    function renderSupSub() {
+      const wrap = document.getElementById('supSubWrap');
+      if (!wrap) return;
+      const invs = (state.supplies && state.supplies.invoices) || [];
+      const rets = (state.supplies && state.supplies.returns) || [];
+      const invPays = (state.supplies && state.supplies.invPayments) || [];
+
+      if (ui.supSub === 'invoices') {
+        const sups = [...new Set(invs.map(x => x.supplier).filter(Boolean))].sort();
+        wrap.innerHTML = `
+          <div class="space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+              <input value="${esc(ui.invQ)}" oninput="ui.invQ=this.value;drawInvoices()" placeholder="Поиск по поставщику, дате, примечанию..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+              <div class="flex items-center gap-2 text-xs">
+                <select onchange="ui.invSup=this.value;drawInvoices()" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 font-semibold">
+                  <option value="" ${ui.invSup===''?'selected':''}>Все поставщики</option>
+                  ${sups.map(s => `<option value="${esc(s)}" ${ui.invSup===s?'selected':''}>${esc(s)}</option>`).join('')}
+                </select>
+                <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 whitespace-nowrap cursor-pointer">
+                  <input type="checkbox" ${ui.invPhotoOnly?'checked':''} onchange="ui.invPhotoOnly=this.checked;drawInvoices()"> С фото
+                </label>
+              </div>
+            </div>
+            <div id="invList" class="space-y-2.5"></div>
+          </div>`;
+        drawInvoices();
+        return;
+      }
+
+      if (ui.supSub === 'returns') {
+        wrap.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2">
+            <h3 class="font-bold text-sm">Все возвраты поставщикам</h3>
+            <div class="divide-y divide-slate-100 text-xs">
+              ${rets.length ? rets.map(r => `
+                <div class="py-2.5 flex justify-between gap-2">
+                  <div class="min-w-0">
+                    <b class="text-slate-900">${esc(r.item)}</b> <span class="text-slate-500">— ${esc(r.supplier)}</span>
+                    <div class="text-[11px] text-slate-500">${esc(r.date)} • ${r.qty} шт${r.price ? ' × ' + fmt(r.price) : ''}${r.invNo ? ' • ' + esc(r.invNo) : ''}</div>
+                    ${r.note ? `<div class="text-[11px] text-amber-700">${esc(r.note)}</div>` : ''}
+                  </div>
+                  <b class="tabular-nums text-amber-700 shrink-0">${fmt(r.amount, 'TJS')}</b>
+                </div>`).join('') : '<div class="py-4 text-center text-slate-400">Возвратов нет</div>'}
+            </div>
+          </div>`;
+        return;
+      }
+
+      // 'summary' (Оплаты из таблицы накладных + краткая сводка)
+      wrap.innerHTML = `
+        <div class="space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+            <h3 class="font-bold text-sm mb-2">Оплаты из таблицы накладных</h3>
+            <div class="divide-y divide-slate-100 text-xs">
+              ${invPays.length ? invPays.map(p => `<div class="py-2 flex justify-between gap-2"><div><b>${esc(p.supplier)}</b><div class="text-slate-500">${esc(p.date)} • ${esc(p.method)}${p.note ? ' • ' + esc(p.note) : ''}</div></div><b class="text-emerald-700 tabular-nums">${fmt(p.amount, 'TJS')}</b></div>`).join('') : '<div class="py-3 text-center text-slate-400">Пока пусто</div>'}
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs overflow-x-auto">
+            <h3 class="font-bold text-sm mb-2">Сводка по поставщикам</h3>
+            <table class="w-full text-xs text-left">
+              <thead><tr class="border-b text-slate-500"><th class="py-2 pr-2">Поставщик</th><th class="py-2 px-1 text-right">Накл.</th><th class="py-2 px-1 text-right">Возвр.</th><th class="py-2 pl-1 text-right">Долг</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.summary.map(r => `<tr>
+                  <td class="py-2 pr-2 font-bold">${esc(r.name)}${r.count ? ` <span class="text-[10px] text-slate-400">(${r.count})</span>` : ''}</td>
+                  <td class="py-2 px-1 text-right tabular-nums">${fmt(r.invoices)}</td>
+                  <td class="py-2 px-1 text-right tabular-nums text-amber-700">${fmt(r.returns)}</td>
+                  <td class="py-2 pl-1 text-right tabular-nums font-extrabold ${r.debt > 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmt(r.debt, 'TJS')}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function drawInvoices() {
+      const box = document.getElementById('invList');
+      if (!box) return;
+      const q = (ui.invQ || '').trim().toLowerCase();
+      const filtered = ((state.supplies && state.supplies.invoices) || []).filter(i => {
+        if (ui.invPhotoOnly && !i.photoUrl) return false;
+        if (ui.invSup && i.supplier !== ui.invSup) return false;
+        if (q) {
+          const hay = [i.supplier, i.date, i.note, i.amount].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Накладные не найдены</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.slice(0, 120).map((i, idx) => {
+        const thumb = i.photoUrl ? driveImgUrl(i.photoUrl) : '';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center gap-3 shadow-xs">
+            ${i.photoUrl
+              ? `<button onclick="openInvPhoto(${idx})" class="btn-tap shrink-0 w-14 h-16 rounded-xl overflow-hidden border border-emerald-200 bg-emerald-50 relative">
+                   <img src="${esc(thumb)}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'">
+                   <span class="absolute inset-x-0 bottom-0 bg-emerald-900/75 text-white text-[9px] font-bold py-0.5 text-center">ФОТО</span>
+                 </button>`
+              : `<div class="shrink-0 w-14 h-16 rounded-xl border border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center text-slate-400 text-[9px]"><i data-lucide="image-off" class="w-4 h-4 mb-0.5"></i>нет фото</div>`}
+            <div class="min-w-0 flex-1 text-xs space-y-0.5">
+              <div class="flex items-start justify-between gap-2">
+                <b class="text-slate-900 truncate">${esc(i.supplier)}</b>
+                <b class="text-emerald-700 tabular-nums shrink-0">${fmt(i.amount, 'TJS')}</b>
+              </div>
+              <div class="text-slate-500">${esc(i.date)}${i.note ? ' • ' + esc(i.note) : ''}</div>
+              ${i.photoUrl ? `<button onclick="openInvPhoto(${idx})" class="text-[11px] font-semibold text-emerald-700 hover:underline flex items-center gap-1 pt-0.5"><i data-lucide="eye" class="w-3.5 h-3.5"></i> Открыть фото накладной</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+      window._lastInv = filtered.slice(0, 120);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openInvPhoto(idx) {
+      const i = (window._lastInv || [])[idx];
+      if (!i || !i.photoUrl) return;
+      const meta = `<b>${esc(i.supplier)}</b> • ${fmt(i.amount, 'TJS')}<br>${esc(i.date)}${i.note ? ' • ' + esc(i.note) : ''}`;
+      openPhoto('Фото накладной', i.photoUrl, meta);
+    }
+
+    // =========================================================================
+    // 5. БАРТЕР (ТОЛЬКО ДЛЯ ШЕФА)
+    // =========================================================================
+    function viewBarter() {
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-xs space-y-3">
+            <h2 class="font-bold text-base text-indigo-900">Бартер и скидки (только шеф)</h2>
+            <input id="bSup" placeholder="Поставщик *" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="bAmt" type="number" step="0.01" placeholder="Сумма бартера TJS *" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold">
+              <input id="bDisc" type="number" step="0.5" placeholder="Скидка %" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold">
+            </div>
+            <textarea id="bCom" rows="2" placeholder="Комментарий" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></textarea>
+            <input type="file" accept="image/*" onchange="compressImg(this,'bPrev')" class="w-full text-xs">
+            <div id="bPrev"></div>
+            <button onclick="saveBarter()" class="btn-tap w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl">Сохранить бартер</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+            <h3 class="font-bold text-sm">История бартера</h3>
+            <div class="space-y-2">
+              ${(state.barter || []).map((b, idx) => `
+                <div class="p-2.5 rounded-xl border border-slate-100 bg-slate-50 flex items-center gap-3 text-xs">
+                  ${b.photoUrl
+                    ? `<button onclick="openBarterPhoto(${idx})" class="btn-tap shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-indigo-200"><img src="${esc(driveImgUrl(b.photoUrl))}" class="w-full h-full object-cover"></button>`
+                    : `<div class="shrink-0 w-12 h-12 rounded-lg border border-dashed border-slate-200 flex items-center justify-center text-slate-400"><i data-lucide="image-off" class="w-4 h-4"></i></div>`}
+                  <div class="min-w-0 flex-1"><b>${esc(b.supplier)}</b> (${b.discount}%)<div class="text-slate-500 truncate">${esc(b.date)} • ${esc(b.comment || '—')}</div></div>
+                  <b class="text-indigo-700 tabular-nums shrink-0">${fmt(b.amount, 'TJS')}</b>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function openBarterPhoto(idx) {
+      const b = (state.barter || [])[idx];
+      if (!b || !b.photoUrl) return;
+      openPhoto('Фото бартера', b.photoUrl, `<b>${esc(b.supplier)}</b> • ${fmt(b.amount, 'TJS')} (${b.discount}%)<br>${esc(b.date)} • ${esc(b.comment || '')}`);
+    }
+
+    async function saveBarter() {
+      const p = { role: 'boss', supplier: document.getElementById('bSup').value.trim(), amount: Number(document.getElementById('bAmt').value || 0), discount: Number(document.getElementById('bDisc').value || 0), comment: document.getElementById('bCom').value.trim(), photoBase64: barterPhoto };
+      if (!p.supplier || p.amount <= 0) return toast('Укажите поставщика и сумму', true);
+      try {
+        if (isLive) { await api('addBarter', p); await refresh(); }
+        else { state.barter.unshift({ date: today(), time: '12:00', ...p, photoUrl: barterPhoto }); save(); renderContent(); }
+        barterPhoto = ''; toast('Бартер сохранён');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    document.getElementById('modeNote').innerHTML = isLive
+      ? '<b>Онлайн:</b> подключено к Google Sheets'
+      : '<b>Демо</b> (ПИН: boss 9999, mehk 1111, arom 2222, vit 3333)';
+    document.getElementById('lgBtn').addEventListener('click', login);
+    document.getElementById('btnLogout').addEventListener('click', logout);
+    document.getElementById('btnRefresh').addEventListener('click', refresh);
+    document.getElementById('modalX').addEventListener('click', closeModal);
+    document.getElementById('modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg') closeModal(); });
+    document.getElementById('lgUser').addEventListener('change', e => { if (!isLive) document.getElementById('lgPin').value = PINS[e.target.value] || ''; });
+    render();
+  </script>
+</body>
+</html>
