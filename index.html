@@ -1690,19 +1690,33 @@
       if (btn) { btn.textContent = tr('aiStartBtn') + (files.length ? ` (${files.length})` : ''); btn.onclick = startAiRecognize; }
     }
 
-    function isDupAiItem(type, branch, d) {
+    function isDupAiItem(type, branch, d, idx = -1) {
       const amt = Number(d.amount || 0);
       const dt = String(d.date || '');
       if (!amt || !dt) return false;
+      const supL = String(d.supplier || '').toLowerCase().trim();
+      const recL = String(d.recipient || '').toLowerCase().replace(/\s+/g, '');
+      // 1) Проверка на дубль внутри самой пачки из 10 фото
+      const inBatch = aiBatch.items.slice(0, idx >= 0 ? idx : aiBatch.items.length).some(prev => {
+        if (!prev || !prev.data) return false;
+        const pd = prev.data;
+        if (String(pd.date || '') !== dt || Math.abs(Number(pd.amount || 0) - amt) >= 0.01) return false;
+        if (type === 'invoice') return String(pd.supplier || '').toLowerCase().trim() === supL;
+        return !recL || String(pd.recipient || '').toLowerCase().replace(/\s+/g, '') === recL;
+      });
+      if (inBatch) return true;
+      // 2) Проверка по уже загруженной базе
       if (type === 'invoice') {
         return ((state.supplies && state.supplies.invoices) || []).some(x =>
           x.branch === branch && x.date === dt && Math.abs(Number(x.amount) - amt) < 0.01 &&
-          String(x.supplier || '').toLowerCase() === String(d.supplier || '').toLowerCase()
+          String(x.supplier || '').toLowerCase().trim() === supL
         );
       }
-      return (state.receipts || []).some(x =>
-        x.branch === branch && x.date === dt && Math.abs(Number(x.amount) - amt) < 0.01
-      );
+      return (state.receipts || []).some(x => {
+        if (x.branch !== branch || x.date !== dt || Math.abs(Number(x.amount) - amt) >= 0.01) return false;
+        const xr = String(x.recipient || '').toLowerCase().replace(/\s+/g, '');
+        return !recL || !xr || xr === recL;
+      });
     }
 
     async function startAiRecognize() {
@@ -1724,7 +1738,7 @@
           it.photoBase64 = await fileToCompressedB64(it.file);
           const r = await api('recognizePhoto', { type: aiBatch.type, branch: aiBatch.branch, photoBase64: it.photoBase64 });
           it.data = r.data || {};
-          it.dup = isDupAiItem(aiBatch.type, aiBatch.branch, it.data);
+          it.dup = isDupAiItem(aiBatch.type, aiBatch.branch, it.data, i);
           it.checked = !it.dup;
           it.error = '';
         } catch (e) {
@@ -1779,6 +1793,10 @@
                 <input value="${esc(d.note||'')}" oninput="aiBatch.items[${i}].data.note=this.value" placeholder="${esc(tr('notePh'))}" class="col-span-2 rounded-lg border px-2 py-1">
               </div>
             </div>
+            ${(d.return_amount > 0 || d.supplierKnown !== undefined) ? `<div class="rounded-lg surface-soft border px-2.5 py-1.5 text-[10px] flex flex-wrap items-center justify-between gap-1">
+              ${d.return_amount > 0 ? `<span class="text-amber-500 font-bold">−${fmt(d.return_amount,'TJS')} (${fmt(d.gross_amount)} → ${fmt(d.amount)})</span>` : `<span class="themed-muted">${d.supplierKnown ? '✓ В базе' : '+ Новый поставщик'}</span>`}
+              ${d.supplierKnown ? `<span class="font-bold">Долг: ${fmt(d.prevDebt)} → <span class="text-rose-500">${fmt(d.newDebt,'TJS')}</span></span>` : ''}
+            </div>` : ''}
           </div>`;
         }
         return `<div class="surface-card border rounded-xl p-2.5 space-y-2 ${it.dup?'border-amber-400':''}">
@@ -1797,6 +1815,10 @@
               <input value="${esc(d.sender||'')}" oninput="aiBatch.items[${i}].data.sender=this.value" placeholder="${esc(tr('senderPh'))}" class="col-span-2 rounded-lg border px-2 py-1">
             </div>
           </div>
+          ${d.supplierKnown ? `<div class="rounded-lg surface-soft border px-2.5 py-1.5 text-[10px] flex items-center justify-between gap-1">
+            <span class="themed-muted">✓ В базе</span>
+            <span class="font-bold">Долг: ${fmt(d.prevDebt)} → <span class="text-emerald-500">${fmt(d.newDebt,'TJS')}</span></span>
+          </div>` : ''}
         </div>`;
       }).join('');
       updateAiSaveBtn();
@@ -1810,7 +1832,7 @@
       const btn = document.getElementById('aiActionBtn');
       if (btn) btn.disabled = true;
 
-      let saved = 0;
+      let saved = 0, dups = 0;
       for (let i = 0; i < todo.length; i++) {
         const it = todo[i], d = it.data;
         if (pTxt) pTxt.textContent = `${tr('aiSaving')} ${i + 1} ${tr('aiOf')} ${todo.length}...`;
@@ -1833,10 +1855,12 @@
             });
           }
           saved++;
-        } catch (e) {}
+        } catch (e) {
+          if (/дубль/i.test(String(e.message || ''))) dups++;
+        }
       }
       closeModal();
-      toast(`${tr('aiSavedDone')}: ${saved}/${todo.length}`);
+      toast(`${tr('aiSavedDone')}: ${saved}/${todo.length}` + (dups ? ` • Дубли пропущены: ${dups}` : ''));
       await refresh(true, true);
     }
 
