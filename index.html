@@ -242,7 +242,7 @@
     const isLive = Boolean(API_URL && API_URL.startsWith('https://'));
     const BRANCHES = ['Мехкалон', 'Аромат', 'Витамин'];
     const MEHK = ['Мунир', 'Сабохат', 'Мухаммад'];
-    const KEY = 'nur_clean_v8';
+    const KEY = 'nur_clean_v9';
     const DEV_KEY = 'nur_device_id';
     const BIO_KEY = 'nur_bio_v1';
     const SES_KEY = 'nur_session_active';
@@ -361,6 +361,15 @@
         confirmDelYes: 'Да, удалить', barterDeleted: 'Запись бартера удалена',
         cashTotalSales: 'Итог кассы (от продаж)', supplierDebtSep: 'Долг поставщикам (отдельно)',
         cashDebtNote: 'Касса считается от продаж и не уменьшается автоматически от чеков/долгов поставщикам.',
+        aiBtnRc: '✨ Распознать до 10 чеков (Gemini)', aiBtnInv: '✨ Распознать до 10 накладных (Gemini)',
+        aiTitleRc: 'Gemini — чеки (до 10 фото)', aiTitleInv: 'Gemini — накладные (до 10 фото)',
+        aiAutoBranch: 'Автопривязка к филиалу',
+        aiPickFiles: 'Выберите до 10 фото с камеры или галереи',
+        aiStartBtn: 'Распознать все', aiSaveAllBtn: 'Сохранить все',
+        aiProgress: 'Распознано', aiOf: 'из', aiSaving: 'Сохранение',
+        aiReady: 'Готово', aiErr: 'Ошибка', aiDup: 'Возможный дубль',
+        aiSavedDone: 'Сохранено в базу', aiNoFiles: 'Выберите хотя бы 1 фото',
+        aiMax10: 'Выбрано больше 10 фото — обработаны первые 10',
         roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Снабженец', manager: 'Ответственный' },
         statusMap: { 'АКТИВЕН': 'АКТИВЕН', 'ИСПОЛЬЗОВАН': 'ИСПОЛЬЗОВАН', 'ОТОЗВАН': 'ОТОЗВАН', 'УСПЕХ': 'УСПЕХ', 'ОТКАЗ': 'ОТКАЗ', 'ОШИБКА': 'ОШИБКА', 'ЗАКРЫТ': 'ЗАКРЫТ' }
       },
@@ -470,6 +479,15 @@
         confirmDelYes: 'Бале, нест кунед', barterDeleted: 'Сабти бартер нест карда шуд',
         cashTotalSales: 'Ҷамъи хазина (аз фурӯш)', supplierDebtSep: 'Қарзи таъминкунандагон (ҷудогона)',
         cashDebtNote: 'Хазина аз фурӯш ҳисоб мешавад ва аз чекҳо/қарзи таъминкунандагон худкор кам намешавад.',
+        aiBtnRc: '✨ Шинохти то 10 чек (Gemini)', aiBtnInv: '✨ Шинохти то 10 ҳуҷҷат (Gemini)',
+        aiTitleRc: 'Gemini — чекҳо (то 10 акс)', aiTitleInv: 'Gemini — ҳуҷҷатҳо (то 10 акс)',
+        aiAutoBranch: 'Пайвасти худкор ба филиал',
+        aiPickFiles: 'То 10 аксро аз камера ё галерея интихоб кунед',
+        aiStartBtn: 'Ҳамаро шинохтан', aiSaveAllBtn: 'Ҳамаро захира кардан',
+        aiProgress: 'Шинохта шуд', aiOf: 'аз', aiSaving: 'Захиракунӣ',
+        aiReady: 'Тайёр', aiErr: 'Хато', aiDup: 'Эҳтимоли такрор',
+        aiSavedDone: 'Ба база захира шуд', aiNoFiles: 'Ҳадди ақал 1 аксро интихоб кунед',
+        aiMax10: 'Зиёда аз 10 акс интихоб шуд — аввалин 10 акс коркард мешавад',
         roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Таъминкунанда', manager: 'Масъул' },
         statusMap: { 'АКТИВЕН': 'ФАЪОЛ', 'ИСПОЛЬЗОВАН': 'ИСТИФОДА ШУД', 'ОТОЗВАН': 'БЕКОР ШУД', 'УСПЕХ': 'МУВАФФАҚ', 'ОТКАЗ': 'РАД ШУД', 'ОШИБКА': 'ХАТО', 'ЗАКРЫТ': 'ПӮШИДА' }
       }
@@ -1237,9 +1255,12 @@
               <button onclick="ui.rcQ='';ui.rcBranch='';ui.rcFrom='';ui.rcTo='';ui.rcSort='new';ui.rcPhotoOnly=false;renderOpsSub()" class="text-emerald-600 font-bold underline">${esc(tr('reset'))}</button>
             </div>
           </div>
-          ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин')
-            ? `<button onclick="openAddManualReceipt()" class="btn-tap w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs">${esc(tr('addReceiptBtn'))}</button>`
-            : ''}
+          ${state.user.role !== 'supply' ? `<div class="grid ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин') ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+            <button onclick="openGeminiBatch('receipt')" class="btn-tap w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold py-2.5 rounded-xl text-[11px] shadow-sm">${esc(tr('aiBtnRc'))}</button>
+            ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин')
+              ? `<button onclick="openAddManualReceipt()" class="btn-tap w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-[11px]">${esc(tr('addReceiptBtn'))}</button>`
+              : ''}
+          </div>` : ''}
           <div id="rcStats" class="grid grid-cols-2 gap-2 text-center text-xs"></div>
           <div id="rcList" class="space-y-2.5"></div>
         </div>`;
@@ -1372,9 +1393,12 @@
               <button onclick="ui.invQ='';ui.invSup='';ui.invFrom='';ui.invTo='';ui.invSort='new';ui.invPhotoOnly=false;renderSupSub()" class="text-emerald-600 font-bold underline">${esc(tr('reset'))}</button>
             </div>
           </div>
-          ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин')
-            ? `<button onclick="openAddManualInvoice()" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">${esc(tr('addInvBtn'))}</button>`
-            : ''}
+          ${state.user.role !== 'supply' ? `<div class="grid ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин') ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+            <button onclick="openGeminiBatch('invoice')" class="btn-tap w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold py-2.5 rounded-xl text-[11px] shadow-sm">${esc(tr('aiBtnInv'))}</button>
+            ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин')
+              ? `<button onclick="openAddManualInvoice()" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-[11px]">${esc(tr('addInvBtn'))}</button>`
+              : ''}
+          </div>` : ''}
           <div id="invStats" class="grid grid-cols-2 gap-2 text-center text-xs"></div>
           <div id="invList" class="space-y-2.5"></div>
         </div>`;
@@ -1600,6 +1624,220 @@
         toast(tr('invSaved'));
         await refresh(true, true);
       } catch (e) { toast(e.message, true); }
+    }
+
+    // ================= 5.5 GEMINI AI ПАКЕТНОЕ РАСПОЗНАВАНИЕ (ДО 10 ФОТО) =================
+    let aiBatch = { type: 'receipt', branch: 'Аромат', items: [], running: false };
+
+    function fileToCompressedB64(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = ev => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement('canvas'), max = 1100;
+            let w = im.width, h = im.height;
+            if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+            c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.62));
+          };
+          im.onerror = reject;
+          im.src = ev.target.result;
+        };
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function openGeminiBatch(type) {
+      const defBr = state.user.branch || 'Аромат';
+      aiBatch = { type, branch: defBr, items: [], running: false };
+      const title = type === 'invoice' ? tr('aiTitleInv') : tr('aiTitleRc');
+      modal(title, `
+        <div class="space-y-3 text-xs">
+          <div class="rounded-xl bg-indigo-500/10 border border-indigo-400/30 p-2.5 flex items-center justify-between gap-2">
+            <span class="font-semibold text-indigo-500">${esc(tr('aiAutoBranch'))}:</span>
+            ${state.user.branch
+              ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">${esc(state.user.branch)}</span>`
+              : `<select id="aiBrSel" onchange="aiBatch.branch=this.value" class="rounded-lg border px-2 py-1 font-bold">
+                  ${BRANCHES.map(b => `<option value="${b}" ${b===defBr?'selected':''}>${b}</option>`).join('')}
+                </select>`}
+          </div>
+          <label class="block text-center rounded-2xl border-2 border-dashed border-indigo-400/50 bg-indigo-500/5 p-4 cursor-pointer">
+            <div class="font-bold text-indigo-500">${esc(tr('aiPickFiles'))}</div>
+            <input id="aiFilesInp" type="file" accept="image/*" multiple onchange="onAiFilesPicked(this)" class="mt-2 w-full text-[11px]">
+          </label>
+          <div id="aiProgressBox" class="hidden space-y-1.5">
+            <div id="aiProgressTxt" class="font-bold text-center text-indigo-500"></div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div id="aiProgressBar" class="h-full bg-indigo-600 rounded-full transition-all" style="width:0%"></div></div>
+          </div>
+          <div id="aiResults" class="space-y-2.5 max-h-[45vh] overflow-y-auto"></div>
+          <button id="aiActionBtn" onclick="startAiRecognize()" class="btn-tap w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('aiStartBtn'))}</button>
+        </div>
+      `);
+    }
+
+    function onAiFilesPicked(inp) {
+      let files = Array.from(inp.files || []);
+      if (files.length > 10) {
+        toast(tr('aiMax10'), true);
+        files = files.slice(0, 10);
+      }
+      aiBatch.items = files.map(f => ({ file: f, photoBase64: '', data: null, error: '', checked: true, dup: false }));
+      const resBox = document.getElementById('aiResults');
+      if (resBox) resBox.innerHTML = `<div class="text-center themed-muted py-1">${files.length} / 10</div>`;
+      const btn = document.getElementById('aiActionBtn');
+      if (btn) { btn.textContent = tr('aiStartBtn') + (files.length ? ` (${files.length})` : ''); btn.onclick = startAiRecognize; }
+    }
+
+    function isDupAiItem(type, branch, d) {
+      const amt = Number(d.amount || 0);
+      const dt = String(d.date || '');
+      if (!amt || !dt) return false;
+      if (type === 'invoice') {
+        return ((state.supplies && state.supplies.invoices) || []).some(x =>
+          x.branch === branch && x.date === dt && Math.abs(Number(x.amount) - amt) < 0.01 &&
+          String(x.supplier || '').toLowerCase() === String(d.supplier || '').toLowerCase()
+        );
+      }
+      return (state.receipts || []).some(x =>
+        x.branch === branch && x.date === dt && Math.abs(Number(x.amount) - amt) < 0.01
+      );
+    }
+
+    async function startAiRecognize() {
+      if (aiBatch.running) return;
+      if (!aiBatch.items.length) return toast(tr('aiNoFiles'), true);
+      aiBatch.running = true;
+      const pBox = document.getElementById('aiProgressBox');
+      const pTxt = document.getElementById('aiProgressTxt');
+      const pBar = document.getElementById('aiProgressBar');
+      const btn = document.getElementById('aiActionBtn');
+      if (pBox) pBox.classList.remove('hidden');
+      if (btn) btn.disabled = true;
+
+      for (let i = 0; i < aiBatch.items.length; i++) {
+        const it = aiBatch.items[i];
+        if (pTxt) pTxt.textContent = `${tr('aiProgress')} ${i} ${tr('aiOf')} ${aiBatch.items.length}...`;
+        if (pBar) pBar.style.width = `${Math.round((i / aiBatch.items.length) * 100)}%`;
+        try {
+          it.photoBase64 = await fileToCompressedB64(it.file);
+          const r = await api('recognizePhoto', { type: aiBatch.type, branch: aiBatch.branch, photoBase64: it.photoBase64 });
+          it.data = r.data || {};
+          it.dup = isDupAiItem(aiBatch.type, aiBatch.branch, it.data);
+          it.checked = !it.dup;
+          it.error = '';
+        } catch (e) {
+          it.error = e.message || tr('aiErr');
+          it.checked = false;
+        }
+        renderAiResults();
+      }
+      if (pTxt) pTxt.textContent = `${tr('aiProgress')} ${aiBatch.items.length} ${tr('aiOf')} ${aiBatch.items.length} ✓`;
+      if (pBar) pBar.style.width = '100%';
+      aiBatch.running = false;
+      if (btn) {
+        btn.disabled = false;
+        updateAiSaveBtn();
+        btn.onclick = saveAllAiBatch;
+      }
+    }
+
+    function updateAiSaveBtn() {
+      const btn = document.getElementById('aiActionBtn');
+      if (!btn) return;
+      const cnt = aiBatch.items.filter(x => x.checked && x.data).length;
+      btn.textContent = `${tr('aiSaveAllBtn')} (${cnt})`;
+    }
+
+    function renderAiResults() {
+      const box = document.getElementById('aiResults'); if (!box) return;
+      box.innerHTML = aiBatch.items.map((it, i) => {
+        if (!it.data && !it.error) return `<div class="surface-soft border rounded-xl p-2 text-center themed-muted">#${i+1} ...</div>`;
+        if (it.error) {
+          return `<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-2.5 flex items-center gap-2">
+            ${it.photoBase64 ? `<img src="${it.photoBase64}" class="w-12 h-14 rounded-lg object-cover shrink-0">` : ''}
+            <div class="min-w-0 flex-1"><b class="text-rose-500">${esc(tr('aiErr'))} #${i+1}</b><div class="text-[11px] themed-muted">${esc(it.error)}</div></div>
+          </div>`;
+        }
+        const d = it.data;
+        const badge = it.dup
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-bold">${esc(tr('aiDup'))}</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold">${esc(tr('aiReady'))}</span>`;
+        if (aiBatch.type === 'invoice') {
+          return `<div class="surface-card border rounded-xl p-2.5 space-y-2 ${it.dup?'border-amber-400':''}">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-1.5 font-bold cursor-pointer"><input type="checkbox" ${it.checked?'checked':''} onchange="aiBatch.items[${i}].checked=this.checked;updateAiSaveBtn()"> #${i+1} ${badge}</label>
+              <span class="text-[10px] themed-muted">${esc(aiBatch.branch)}</span>
+            </div>
+            <div class="flex gap-2">
+              <img src="${it.photoBase64}" class="w-14 h-16 rounded-lg object-cover shrink-0 border">
+              <div class="flex-1 grid grid-cols-2 gap-1.5 text-[11px]">
+                <input value="${esc(d.supplier||'')}" oninput="aiBatch.items[${i}].data.supplier=this.value" placeholder="${esc(tr('thSup'))}" class="col-span-2 rounded-lg border px-2 py-1 font-semibold">
+                <input type="number" step="0.01" value="${d.amount||0}" oninput="aiBatch.items[${i}].data.amount=Number(this.value||0)" placeholder="TJS" class="rounded-lg border px-2 py-1 font-bold">
+                <input type="date" value="${esc(d.date||today())}" oninput="aiBatch.items[${i}].data.date=this.value" class="rounded-lg border px-2 py-1">
+                <input value="${esc(d.note||'')}" oninput="aiBatch.items[${i}].data.note=this.value" placeholder="${esc(tr('notePh'))}" class="col-span-2 rounded-lg border px-2 py-1">
+              </div>
+            </div>
+          </div>`;
+        }
+        return `<div class="surface-card border rounded-xl p-2.5 space-y-2 ${it.dup?'border-amber-400':''}">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-1.5 font-bold cursor-pointer"><input type="checkbox" ${it.checked?'checked':''} onchange="aiBatch.items[${i}].checked=this.checked;updateAiSaveBtn()"> #${i+1} ${badge}</label>
+            <span class="text-[10px] themed-muted">${esc(aiBatch.branch)}</span>
+          </div>
+          <div class="flex gap-2">
+            <img src="${it.photoBase64}" class="w-14 h-16 rounded-lg object-cover shrink-0 border">
+            <div class="flex-1 grid grid-cols-2 gap-1.5 text-[11px]">
+              <input value="${esc(d.supplier||'')}" oninput="aiBatch.items[${i}].data.supplier=this.value" placeholder="${esc(tr('thSup'))}" class="col-span-2 rounded-lg border px-2 py-1 font-semibold">
+              <input type="number" step="0.01" value="${d.amount||0}" oninput="aiBatch.items[${i}].data.amount=Number(this.value||0)" placeholder="TJS" class="rounded-lg border px-2 py-1 font-bold">
+              <input type="date" value="${esc(d.date||today())}" oninput="aiBatch.items[${i}].data.date=this.value" class="rounded-lg border px-2 py-1">
+              <input value="${esc(d.recipient||'')}" oninput="aiBatch.items[${i}].data.recipient=this.value" placeholder="${esc(tr('recipientPh'))}" class="rounded-lg border px-2 py-1">
+              <input value="${esc(d.card||'')}" oninput="aiBatch.items[${i}].data.card=this.value" placeholder="${esc(tr('cardPh'))}" class="rounded-lg border px-2 py-1">
+              <input value="${esc(d.sender||'')}" oninput="aiBatch.items[${i}].data.sender=this.value" placeholder="${esc(tr('senderPh'))}" class="col-span-2 rounded-lg border px-2 py-1">
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      updateAiSaveBtn();
+    }
+
+    async function saveAllAiBatch() {
+      const todo = aiBatch.items.filter(x => x.checked && x.data);
+      if (!todo.length) return toast(tr('aiNoFiles'), true);
+      const pTxt = document.getElementById('aiProgressTxt');
+      const pBar = document.getElementById('aiProgressBar');
+      const btn = document.getElementById('aiActionBtn');
+      if (btn) btn.disabled = true;
+
+      let saved = 0;
+      for (let i = 0; i < todo.length; i++) {
+        const it = todo[i], d = it.data;
+        if (pTxt) pTxt.textContent = `${tr('aiSaving')} ${i + 1} ${tr('aiOf')} ${todo.length}...`;
+        if (pBar) pBar.style.width = `${Math.round(((i + 1) / todo.length) * 100)}%`;
+        try {
+          if (aiBatch.type === 'invoice') {
+            await api('addManualInvoice', {
+              branch: aiBatch.branch, date: d.date || today(),
+              supplier: (d.supplier || 'Без названия').trim(),
+              amount: Number(d.amount || 0), note: (d.note || '').trim(),
+              photoBase64: it.photoBase64, userName: state.user.name
+            });
+          } else {
+            await api('addManualReceipt', {
+              branch: aiBatch.branch, date: d.date || today(),
+              sender: (d.sender || '').trim(), recipient: (d.recipient || '').trim(),
+              card: (d.card || '').trim(), amount: Number(d.amount || 0),
+              supplier: (d.supplier || '').trim(),
+              photoBase64: it.photoBase64, userName: state.user.name
+            });
+          }
+          saved++;
+        } catch (e) {}
+      }
+      closeModal();
+      toast(`${tr('aiSavedDone')}: ${saved}/${todo.length}`);
+      await refresh(true, true);
     }
 
     // ================= 6. АДМИН-ПАНЕЛЬ =================
