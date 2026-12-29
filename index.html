@@ -104,7 +104,7 @@
     .animate-float { animation: floatSlow 4.5s ease-in-out infinite; }
     .animate-welcome { animation: welcomePop .48s cubic-bezier(.22,1,.36,1) both; }
     .animate-pulse-glow { animation: pulseGlow 1.8s ease-out infinite; }
-    .animate-bar3s { animation: progress3s 3s linear forwards; }
+    .animate-bar3s { animation: progress3s 5s linear forwards; }
     .welcome-hide { animation: fadeOut .35s ease forwards; }
     .rain-drop { position: absolute; width: 2px; height: 22px; background: rgba(255,255,255,.45); border-radius: 2px; animation: rainFall 1.1s linear infinite; }
     .weather-sun { background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 45%, #fde047 115%); }
@@ -190,7 +190,7 @@
           <input id="lgUser" list="loginList" placeholder="Админ, Шеф, Мехкалон..." value="Админ" class="w-full mt-1 rounded-xl border px-3 py-3 text-sm font-semibold">
           <datalist id="loginList">
             <option value="Админ">Админ</option>
-            <option value="Шеф">Шеф</option>
+            <option value="Рохбар">Рохбар</option>
             <option value="Менеджер">Менеджер (Снабженец)</option>
             <option value="Мехкалон">Мехкалон</option>
             <option value="Аромат">Аромат</option>
@@ -256,7 +256,7 @@
       ru: {
         appName: 'Аптека Нур',
         appSub: 'Защищённая система управления',
-        loginPh: 'Админ, Шеф, Мехкалон...',
+        loginPh: 'Админ, Рохбар, Мехкалон...',
         modePass: 'По паролю', modeCode: 'Одноразовый код',
         loginLbl: 'Логин / Пользователь', passLbl: 'Пароль / ПИН', codeLbl: 'Одноразовый 6-значный код (от Админа)',
         enterBtn: 'Войти', bioQuick: 'Быстрый вход (Face ID / Отпечаток)',
@@ -328,7 +328,7 @@
         passShort: 'Пароль:', lastLogin: 'Посл. вход:',
         btnClose: 'Закрыть', btnOpen: 'Открыть', btnPass: 'Пароль', btnGiveCode: 'Выдать код',
         addUserTitle: 'Добавить пользователя', loginReqPh: 'Логин *', pinReqPh: 'Пароль (от 4)*', namePh: 'Имя',
-        roleManager: 'Ответственный', roleSupply: 'Снабженец', roleBoss: 'Шеф',
+        roleManager: 'Ответственный', roleSupply: 'Снабженец', roleBoss: 'Рохбар',
         createBtn: 'Создать',
         oneTimeTitle: 'Одноразовый код входа', createCodeBtn: 'Создать 6-значный код',
         forLbl: 'Для:', revokeBtn: 'Отозвать', revoked: 'Отозван', created: 'Создан',
@@ -340,13 +340,18 @@
         stSuccess: 'УСПЕХ', stDeny: 'ОТКАЗ',
         stOpenToast: 'Открыт', stClosedToast: 'Закрыт',
         nurShort: 'Нур',
-        roleMap: { admin: 'Админ', boss: 'Шеф', supply: 'Снабженец', manager: 'Ответственный' },
+        newsTitle: 'Новости и объявления', newsAdd: '+ Добавить', newsEmpty: 'Пока нет новостей',
+        newsImportant: 'ВАЖНО', newsImportantChk: 'Отметить как важное',
+        newsTitlePh: 'Заголовок', newsTextPh: 'Текст новости или поручения *',
+        newsPublish: 'Опубликовать', newsSaved: 'Новость опубликована', newsDeleted: 'Новость удалена',
+        newsNeedText: 'Введите заголовок или текст', newsModalTitle: 'Новая запись',
+        roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Снабженец', manager: 'Ответственный' },
         statusMap: { 'АКТИВЕН': 'АКТИВЕН', 'ИСПОЛЬЗОВАН': 'ИСПОЛЬЗОВАН', 'ОТОЗВАН': 'ОТОЗВАН', 'УСПЕХ': 'УСПЕХ', 'ОТКАЗ': 'ОТКАЗ', 'ОШИБКА': 'ОШИБКА', 'ЗАКРЫТ': 'ЗАКРЫТ' }
       },
       tg: {
         appName: 'Дорухонаи Нур',
         appSub: 'Системаи муҳофизатшудаи идоракунӣ',
-        loginPh: 'Админ, Шеф, Мехкалон...',
+        loginPh: 'Админ, Рохбар, Мехкалон...',
         modePass: 'Бо рамз', modeCode: 'Рамзи якдафъаина',
         loginLbl: 'Логин / Корбар', passLbl: 'Рамз / ПИН', codeLbl: 'Рамзи якдафъаинаи 6-рақама (аз Админ)',
         enterBtn: 'Ворид шудан', bioQuick: 'Вуруди зуд (Face ID / Ангушт)',
@@ -418,7 +423,7 @@
         passShort: 'Рамз:', lastLogin: 'Вуруди охир:',
         btnClose: 'Пӯшидан', btnOpen: 'Кушодан', btnPass: 'Рамз', btnGiveCode: 'Додани рамз',
         addUserTitle: 'Илова кардани корбар', loginReqPh: 'Логин *', pinReqPh: 'Рамз (аз 4)*', namePh: 'Ном',
-        roleManager: 'Масъул', roleSupply: 'Таъминкунанда', roleBoss: 'Шеф',
+        roleManager: 'Масъул', roleSupply: 'Таъминкунанда', roleBoss: 'Рохбар',
         createBtn: 'Сохтан',
         oneTimeTitle: 'Рамзи якдафъаинаи вуруд', createCodeBtn: 'Сохтани рамзи 6-рақама',
         forLbl: 'Барои:', revokeBtn: 'Бекор кардан', revoked: 'Бекор шуд', created: 'Сохта шуд',
@@ -430,7 +435,12 @@
         stSuccess: 'МУВАФФАҚ', stDeny: 'РАД ШУД',
         stOpenToast: 'Кушода шуд', stClosedToast: 'Пӯшида шуд',
         nurShort: 'Нур',
-        roleMap: { admin: 'Админ', boss: 'Шеф', supply: 'Таъминкунанда', manager: 'Масъул' },
+        newsTitle: 'Хабарҳо ва эълонҳо', newsAdd: '+ Илова', newsEmpty: 'Ҳоло хабар нест',
+        newsImportant: 'МУҲИМ', newsImportantChk: 'Ҳамчун муҳим қайд кардан',
+        newsTitlePh: 'Сарлавҳа', newsTextPh: 'Матни хабар ё супориш *',
+        newsPublish: 'Нашр кардан', newsSaved: 'Хабар нашр шуд', newsDeleted: 'Хабар нест карда шуд',
+        newsNeedText: 'Сарлавҳа ё матнро ворид кунед', newsModalTitle: 'Хабари нав',
+        roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Таъминкунанда', manager: 'Масъул' },
         statusMap: { 'АКТИВЕН': 'ФАЪОЛ', 'ИСПОЛЬЗОВАН': 'ИСТИФОДА ШУД', 'ОТОЗВАН': 'БЕКОР ШУД', 'УСПЕХ': 'МУВАФФАҚ', 'ОТКАЗ': 'РАД ШУД', 'ОШИБКА': 'ХАТО', 'ЗАКРЫТ': 'ПӮШИДА' }
       }
     };
@@ -538,7 +548,7 @@
         },
         ops: [], receipts: [], barter: [],
         supplies: { invoices: [], returns: [], invPayments: [] },
-        summary: [],
+        summary: [], news: [],
         admin: { users: [], codes: [], logs: [] },
         weather: { temp: 12, wind: 4, hum: 42, code: 1, isDay: 1, city: '' }
       };
@@ -553,7 +563,7 @@
       } catch (e) { return emptyState(); }
     })();
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-    let barterPhoto = '', loginMode = 'pass', clockTimer = null, welTimer = null, lastBackTs = 0;
+    let barterPhoto = '', loginMode = 'pass', clockTimer = null, weatherTimer = null, welTimer = null, lastBackTs = 0;
 
     let ui = {
       opsSub: 'receipts', supSub: 'invoices', admSub: 'users',
@@ -625,6 +635,8 @@
       fr.readAsDataURL(f);
     }
 
+    const homeTabFor = u => (u && u.role === 'supply') ? 'sup' : 'home';
+
     // ================= ЗАЩИТА КНОПКИ «НАЗАД» / СВАЙПА =================
     function pushNavGuard() {
       try { history.pushState({ nur: 1 }, '', location.href); } catch (e) {}
@@ -633,8 +645,9 @@
       if (!state.user) return;
       const modalOpen = !document.getElementById('modalBg').classList.contains('hidden');
       if (modalOpen) { closeModal(); pushNavGuard(); return; }
-      if (state.tab !== 'home') {
-        state.tab = 'home'; save(); render();
+      const baseTab = homeTabFor(state.user);
+      if (state.tab !== baseTab) {
+        state.tab = baseTab; save(); render();
         pushNavGuard();
         return;
       }
@@ -670,7 +683,7 @@
       if (window.lucide) lucide.createIcons();
 
       if (welTimer) clearTimeout(welTimer);
-      welTimer = setTimeout(closeWelcome, 3000);
+      welTimer = setTimeout(closeWelcome, 5000);
     }
     function closeWelcome() {
       if (welTimer) { clearTimeout(welTimer); welTimer = null; }
@@ -722,7 +735,7 @@
           state.user = bio.user;
           document.getElementById('bioOverlay').classList.add('hidden');
           document.getElementById('bioOverlay').classList.remove('flex');
-          state.tab = 'home'; save(); pushNavGuard(); render();
+          state.tab = homeTabFor(state.user); save(); pushNavGuard(); render();
           showWelcome(state.user);
           refresh(false, true);
         }
@@ -757,7 +770,7 @@
         const payload = loginMode === 'code' ? { login: lg, oneTimeCode: code, deviceId } : { login: lg, pin, deviceId };
         const res = await api('login', payload);
         state.user = res.user;
-        state.tab = 'home'; save(); pushNavGuard(); render();
+        state.tab = homeTabFor(state.user); save(); pushNavGuard(); render();
         showWelcome(state.user);
         // Подтягиваем свежие данные в фоне — вход мгновенный!
         refresh(false, true);
@@ -775,6 +788,7 @@
         state.summary = d.summary;
         state.ops = d.ops;
         state.barter = d.barter;
+        state.news = d.news || [];
         state.salaryPct = d.salaryPct || 1.5;
         save(); renderContent();
         if (state.user.role === 'admin' && state.tab === 'admin') loadAdmin();
@@ -807,13 +821,16 @@
       document.getElementById('hdrName').textContent = state.user.name;
       document.getElementById('hdrSub').textContent = (state.user.branch ? tr('nurShort') + ' / ' + state.user.branch : tr('allBranches')) + ' • ' + (isLive ? tr('online') : tr('demo'));
 
-      const items = [
-        { id: 'home',  label: tr('navHome'),  icon: 'home' },
-        { id: 'cash',  label: tr('navCash'),  icon: 'wallet' },
-        { id: 'shift', label: tr('navShift'), icon: 'clipboard-check' },
-        { id: 'ops',   label: tr('navOps'),   icon: 'arrow-left-right' },
-        { id: 'sup',   label: tr('navSup'),   icon: 'package' }
-      ];
+      if (state.user.role === 'supply' && state.tab !== 'sup') { state.tab = 'sup'; save(); }
+      const items = state.user.role === 'supply'
+        ? [{ id: 'sup', label: tr('navSup'), icon: 'package' }]
+        : [
+            { id: 'home',  label: tr('navHome'),  icon: 'home' },
+            { id: 'cash',  label: tr('navCash'),  icon: 'wallet' },
+            { id: 'shift', label: tr('navShift'), icon: 'clipboard-check' },
+            { id: 'ops',   label: tr('navOps'),   icon: 'arrow-left-right' },
+            { id: 'sup',   label: tr('navSup'),   icon: 'package' }
+          ];
       if (state.user.role === 'boss' || state.user.role === 'admin') items.push({ id: 'barter', label: tr('navBarter'), icon: 'handshake' });
       if (state.user.role === 'admin') items.push({ id: 'admin', label: tr('navAdmin'), icon: 'shield-check' });
 
@@ -832,6 +849,7 @@
     }
 
     function go(t) {
+      if (state.user && state.user.role === 'supply' && t !== 'sup') t = 'sup';
       if (state.tab !== t) { state.tab = t; save(); pushNavGuard(); }
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -865,7 +883,7 @@
     function viewHome() {
       const w = state.weather || { temp: 12, wind: 4, hum: 42, code: 1, isDay: 1, city: '' };
       const wm = weatherMeta(w.code, w.isDay);
-      const city = w.city === 'LOC' ? tr('wMyLoc') : tr('wDush');
+      const city = (w.city && w.city !== 'LOC' && w.city !== 'DUSH') ? w.city : tr('wDush');
       const now = new Date();
       const dateStr = fmtDateLong(now);
       const rainHtml = wm.rain ? Array.from({ length: 14 }, (_, i) => `<div class="rain-drop" style="left:${(i * 7 + 4) % 98}%; animation-delay:${(i * 0.17).toFixed(2)}s"></div>`).join('') : '';
@@ -918,6 +936,33 @@
           </div>
 
           <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-sm flex items-center gap-1.5"><i data-lucide="megaphone" class="w-4 h-4 text-emerald-500"></i> ${esc(tr('newsTitle'))}</h3>
+              ${(state.user.role === 'admin' || state.user.role === 'boss')
+                ? `<button onclick="openAddNews()" class="btn-tap text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-600 text-white">${esc(tr('newsAdd'))}</button>`
+                : ''}
+            </div>
+            <div class="space-y-2 text-xs">
+              ${(state.news && state.news.length)
+                ? state.news.slice(0, 10).map(n => `
+                  <div class="rounded-xl p-3 border ${n.important ? 'bg-amber-500/10 border-amber-400/50' : 'surface-soft'}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-bold flex flex-wrap items-center gap-1.5">
+                        ${n.important ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-extrabold">${esc(tr('newsImportant'))}</span>` : ''}
+                        <span>${esc(n.title || '')}</span>
+                      </div>
+                      ${(state.user.role === 'admin' || state.user.role === 'boss')
+                        ? `<button onclick="removeNews('${esc(n.id)}')" class="themed-muted hover:text-rose-500 p-0.5 shrink-0" title="Удалить"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+                        : ''}
+                    </div>
+                    ${n.text ? `<div class="mt-1 whitespace-pre-line leading-relaxed opacity-90">${esc(n.text)}</div>` : ''}
+                    <div class="text-[10px] themed-muted mt-1.5">${esc(n.author || '')}${n.date ? ' • ' + esc(n.date) : ''}${n.time ? ' ' + esc(n.time) : ''}</div>
+                  </div>`).join('')
+                : `<div class="py-3 text-center themed-muted">${esc(tr('newsEmpty'))}</div>`}
+            </div>
+          </div>
+
+          <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2.5">
             <h3 class="font-bold text-sm">${esc(tr('quick'))}</h3>
             <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
               <button onclick="go('shift')" class="btn-tap flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 rounded-xl p-3"><i data-lucide="clipboard-check" class="w-4 h-4"></i> ${esc(tr('closeShift'))}</button>
@@ -944,9 +989,16 @@
     }
 
     async function fetchWeather(force = false) {
-      if (!force && state.weather && state.weather.ts && (Date.now() - state.weather.ts < 15 * 60 * 1000)) return;
-      const loadFor = async (lat, lon, city) => {
+      if (!navigator.onLine) return;
+      if (!force && state.weather && state.weather.ts && (Date.now() - state.weather.ts < 60 * 60 * 1000)) return;
+      const loadFor = async (lat, lon, fallbackCity) => {
         try {
+          let city = fallbackCity;
+          try {
+            const gUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${lang === 'tg' ? 'tg' : 'ru'}`;
+            const g = await (await fetch(gUrl)).json();
+            city = (g && (g.city || g.locality || g.principalSubdivision)) || fallbackCity;
+          } catch (e) {}
           const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&timezone=auto`;
           const d = await (await fetch(url)).json();
           if (d && d.current) {
@@ -958,11 +1010,44 @@
       };
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-          pos => loadFor(pos.coords.latitude.toFixed(4), pos.coords.longitude.toFixed(4), 'LOC'),
-          () => loadFor(38.5598, 68.7870, 'DUSH'),
-          { timeout: 4000 }
+          pos => loadFor(pos.coords.latitude.toFixed(4), pos.coords.longitude.toFixed(4), tr('wDush')),
+          () => loadFor(38.5598, 68.7870, tr('wDush')),
+          { timeout: 4500 }
         );
-      } else { loadFor(38.5598, 68.7870, 'DUSH'); }
+      } else { loadFor(38.5598, 68.7870, tr('wDush')); }
+    }
+    if (!weatherTimer) {
+      weatherTimer = setInterval(() => { if (navigator.onLine && state.user && state.tab === 'home') fetchWeather(true); }, 60 * 60 * 1000);
+    }
+
+    function openAddNews() {
+      modal(tr('newsModalTitle'), `
+        <input id="nwTitle" placeholder="${esc(tr('newsTitlePh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">
+        <textarea id="nwText" rows="4" placeholder="${esc(tr('newsTextPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm"></textarea>
+        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+          <input id="nwImp" type="checkbox"> ${esc(tr('newsImportantChk'))}
+        </label>
+        <button onclick="submitNews()" class="btn-tap w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('newsPublish'))}</button>
+      `);
+    }
+    async function submitNews() {
+      const title = (document.getElementById('nwTitle').value || '').trim();
+      const text = (document.getElementById('nwText').value || '').trim();
+      const important = document.getElementById('nwImp').checked;
+      if (!title && !text) return toast(tr('newsNeedText'), true);
+      try {
+        await api('addNews', { role: state.user.role, author: state.user.name, title, text, important });
+        closeModal();
+        toast(tr('newsSaved'));
+        await refresh(true, true);
+      } catch (e) { toast(e.message, true); }
+    }
+    async function removeNews(id) {
+      try {
+        await api('deleteNews', { role: state.user.role, id });
+        toast(tr('newsDeleted'));
+        await refresh(true, true);
+      } catch (e) { toast(e.message, true); }
     }
 
     // ================= 1. КАССЫ =================
