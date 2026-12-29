@@ -242,9 +242,11 @@
     const isLive = Boolean(API_URL && API_URL.startsWith('https://'));
     const BRANCHES = ['Мехкалон', 'Аромат', 'Витамин'];
     const MEHK = ['Мунир', 'Сабохат', 'Мухаммад'];
-    const KEY = 'nur_clean_v4';
+    const KEY = 'nur_clean_v8';
     const DEV_KEY = 'nur_device_id';
     const BIO_KEY = 'nur_bio_v1';
+    const SES_KEY = 'nur_session_active';
+    const UI_KEY = 'nur_ui_v1';
     const LANG_KEY = 'nur_lang';
     const THEME_KEY = 'nur_theme';
 
@@ -345,6 +347,20 @@
         newsTitlePh: 'Заголовок', newsTextPh: 'Текст новости или поручения *',
         newsPublish: 'Опубликовать', newsSaved: 'Новость опубликована', newsDeleted: 'Новость удалена',
         newsNeedText: 'Введите заголовок или текст', newsModalTitle: 'Новая запись',
+        editBtn: 'Изменить', editBarterTitle: 'Редактировать бартер', saveChangesBtn: 'Сохранить изменения',
+        confirmEditTitle: 'Подтверждение изменения', confirmEditText: 'Вы уверены, что хотите изменить эту запись бартера?',
+        confirmYes: 'Да, изменить', cancelBtn: 'Отмена', barterUpdated: 'Запись бартера обновлена',
+        addReceiptBtn: '+ Добавить чек', addReceiptTitle: 'Новый чек (вручную)',
+        senderPh: 'Отправитель', recipientPh: 'Получатель *', cardPh: 'Карта / номер',
+        receiptSaved: 'Чек сохранён', needRcFields: 'Заполните сумму и получателя/поставщика',
+        addInvBtn: '+ Добавить накладную', addInvTitle: 'Новая накладная (вручную)',
+        notePh: 'Примечание', invSaved: 'Накладная сохранена', needInvFields: 'Укажите поставщика и сумму',
+        photoLbl: 'Фото (необязательно)', onlyBranchNote: 'Показаны данные только вашей аптеки',
+        delBtn: 'Удалить', confirmDelTitle: 'Удаление бартера',
+        confirmDelText: 'Вы уверены, что хотите удалить эту запись бартера? Действие нельзя отменить.',
+        confirmDelYes: 'Да, удалить', barterDeleted: 'Запись бартера удалена',
+        cashTotalSales: 'Итог кассы (от продаж)', supplierDebtSep: 'Долг поставщикам (отдельно)',
+        cashDebtNote: 'Касса считается от продаж и не уменьшается автоматически от чеков/долгов поставщикам.',
         roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Снабженец', manager: 'Ответственный' },
         statusMap: { 'АКТИВЕН': 'АКТИВЕН', 'ИСПОЛЬЗОВАН': 'ИСПОЛЬЗОВАН', 'ОТОЗВАН': 'ОТОЗВАН', 'УСПЕХ': 'УСПЕХ', 'ОТКАЗ': 'ОТКАЗ', 'ОШИБКА': 'ОШИБКА', 'ЗАКРЫТ': 'ЗАКРЫТ' }
       },
@@ -440,6 +456,20 @@
         newsTitlePh: 'Сарлавҳа', newsTextPh: 'Матни хабар ё супориш *',
         newsPublish: 'Нашр кардан', newsSaved: 'Хабар нашр шуд', newsDeleted: 'Хабар нест карда шуд',
         newsNeedText: 'Сарлавҳа ё матнро ворид кунед', newsModalTitle: 'Хабари нав',
+        editBtn: 'Тағйир', editBarterTitle: 'Таҳрири бартер', saveChangesBtn: 'Захираи тағйирот',
+        confirmEditTitle: 'Тасдиқи тағйирот', confirmEditText: 'Оё мутмаин ҳастед, ки мехоҳед ин сабти бартерро тағйир диҳед?',
+        confirmYes: 'Бале, тағйир диҳед', cancelBtn: 'Бекор кардан', barterUpdated: 'Сабти бартер нав шуд',
+        addReceiptBtn: '+ Иловаи чек', addReceiptTitle: 'Чеки нав (дастӣ)',
+        senderPh: 'Фиристанда', recipientPh: 'Қабулкунанда *', cardPh: 'Корт / рақам',
+        receiptSaved: 'Чек захира шуд', needRcFields: 'Маблағ ва қабулкунандаро ворид кунед',
+        addInvBtn: '+ Иловаи ҳуҷҷат', addInvTitle: 'Ҳуҷҷати нав (дастӣ)',
+        notePh: 'Эзоҳ', invSaved: 'Ҳуҷҷат захира шуд', needInvFields: 'Таъминкунанда ва маблағро ворид кунед',
+        photoLbl: 'Акс (ихтиёрӣ)', onlyBranchNote: 'Танҳо маълумоти дорухонаи шумо нишон дода мешавад',
+        delBtn: 'Нест', confirmDelTitle: 'Нест кардани бартер',
+        confirmDelText: 'Оё мутмаин ҳастед, ки мехоҳед ин сабти бартерро нест кунед? Бозгашт нест.',
+        confirmDelYes: 'Бале, нест кунед', barterDeleted: 'Сабти бартер нест карда шуд',
+        cashTotalSales: 'Ҷамъи хазина (аз фурӯш)', supplierDebtSep: 'Қарзи таъминкунандагон (ҷудогона)',
+        cashDebtNote: 'Хазина аз фурӯш ҳисоб мешавад ва аз чекҳо/қарзи таъминкунандагон худкор кам намешавад.',
         roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Таъминкунанда', manager: 'Масъул' },
         statusMap: { 'АКТИВЕН': 'ФАЪОЛ', 'ИСПОЛЬЗОВАН': 'ИСТИФОДА ШУД', 'ОТОЗВАН': 'БЕКОР ШУД', 'УСПЕХ': 'МУВАФФАҚ', 'ОТКАЗ': 'РАД ШУД', 'ОШИБКА': 'ХАТО', 'ЗАКРЫТ': 'ПӮШИДА' }
       }
@@ -554,6 +584,7 @@
       };
     }
 
+    try { localStorage.removeItem('nur_clean_v4'); } catch (e) {}
     let state = (() => {
       try {
         const r = localStorage.getItem(KEY);
@@ -565,11 +596,16 @@
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
     let barterPhoto = '', loginMode = 'pass', clockTimer = null, weatherTimer = null, welTimer = null, lastBackTs = 0;
 
-    let ui = {
-      opsSub: 'receipts', supSub: 'invoices', admSub: 'users',
-      invQ: '', invSup: '', invFrom: '', invTo: '', invSort: 'new', invPhotoOnly: false,
-      rcQ: '', rcBranch: '', rcFrom: '', rcTo: '', rcSort: 'new', rcPhotoOnly: false
-    };
+    let ui = (() => {
+      const def = {
+        opsSub: 'receipts', supSub: 'invoices', admSub: 'users',
+        invQ: '', invSup: '', invFrom: '', invTo: '', invSort: 'new', invPhotoOnly: false,
+        rcQ: '', rcBranch: '', rcFrom: '', rcTo: '', rcSort: 'new', rcPhotoOnly: false
+      };
+      try { const p = JSON.parse(sessionStorage.getItem(UI_KEY) || 'null'); return p ? { ...def, ...p } : def; } catch (e) { return def; }
+    })();
+    const saveUi = () => { try { sessionStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} };
+    let manualPhoto = '', editBarterPhoto = '', pendingBarterEdit = null;
 
     async function api(action, payload = {}) {
       const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) });
@@ -615,10 +651,11 @@
       `);
     }
 
-    function compressImg(inp, prevId) {
+    function compressImg(inp, prevId, target = 'barter') {
       const f = inp.files && inp.files[0];
       const p = document.getElementById(prevId);
-      if (!f) { barterPhoto = ''; if (p) p.innerHTML = ''; return; }
+      const setVal = v => { if (target === 'manual') manualPhoto = v; else if (target === 'editBarter') editBarterPhoto = v; else barterPhoto = v; };
+      if (!f) { setVal(''); if (p) p.innerHTML = ''; return; }
       const fr = new FileReader();
       fr.onload = ev => {
         const im = new Image();
@@ -627,8 +664,9 @@
           let w = im.width, h = im.height;
           if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
           c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
-          barterPhoto = c.toDataURL('image/jpeg', 0.5);
-          if (p) p.innerHTML = `<img src="${barterPhoto}" class="mt-2 w-20 h-20 object-cover rounded-xl border border-indigo-200">`;
+          const dataUrl = c.toDataURL('image/jpeg', 0.5);
+          setVal(dataUrl);
+          if (p) p.innerHTML = `<img src="${dataUrl}" class="mt-2 w-20 h-20 object-cover rounded-xl border border-indigo-200">`;
         };
         im.src = ev.target.result;
       };
@@ -718,7 +756,7 @@
       } catch (e) { toast(tr('bioCancelled'), true); }
     }
 
-    async function verifyBiometric() {
+    async function verifyBiometric(auto = false) {
       const raw = localStorage.getItem(BIO_KEY);
       if (!raw) return toast(tr('bioNeedLogin'), true);
       const bio = JSON.parse(raw);
@@ -735,11 +773,13 @@
           state.user = bio.user;
           document.getElementById('bioOverlay').classList.add('hidden');
           document.getElementById('bioOverlay').classList.remove('flex');
-          state.tab = homeTabFor(state.user); save(); pushNavGuard(); render();
-          showWelcome(state.user);
+          sessionStorage.setItem(SES_KEY, '1');
+          state.tab = state.tab || homeTabFor(state.user);
+          if (state.user.role === 'supply') state.tab = 'sup';
+          save(); pushNavGuard(); render();
           refresh(false, true);
         }
-      } catch (e) { toast(tr('bioFail'), true); }
+      } catch (e) { if (!auto) toast(tr('bioFail'), true); }
     }
 
     function bioFallbackToLogin() {
@@ -770,8 +810,8 @@
         const payload = loginMode === 'code' ? { login: lg, oneTimeCode: code, deviceId } : { login: lg, pin, deviceId };
         const res = await api('login', payload);
         state.user = res.user;
+        sessionStorage.setItem(SES_KEY, '1');
         state.tab = homeTabFor(state.user); save(); pushNavGuard(); render();
-        showWelcome(state.user);
         // Подтягиваем свежие данные в фоне — вход мгновенный!
         refresh(false, true);
       } catch (e) { toast(e.message, true); }
@@ -781,7 +821,7 @@
     async function refresh(force = true, silent = false) {
       if (!isLive || !state.user) return;
       try {
-        const d = await api('loadAll', { role: state.user.role, force });
+        const d = await api('loadAll', { role: state.user.role, branch: state.user.branch || '', force });
         state.balances = d.balances;
         state.supplies = d.supplies;
         state.receipts = d.receipts || [];
@@ -797,6 +837,7 @@
     }
 
     function logout() {
+      sessionStorage.removeItem(SES_KEY);
       state.user = null; save();
       document.getElementById('appBox').classList.add('hidden');
       document.getElementById('loginBox').classList.remove('hidden');
@@ -821,9 +862,12 @@
       document.getElementById('hdrName').textContent = state.user.name;
       document.getElementById('hdrSub').textContent = (state.user.branch ? tr('nurShort') + ' / ' + state.user.branch : tr('allBranches')) + ' • ' + (isLive ? tr('online') : tr('demo'));
 
-      if (state.user.role === 'supply' && state.tab !== 'sup') { state.tab = 'sup'; save(); }
+      if (state.user.role === 'supply' && state.tab !== 'sup' && state.tab !== 'ops') { state.tab = 'sup'; save(); }
       const items = state.user.role === 'supply'
-        ? [{ id: 'sup', label: tr('navSup'), icon: 'package' }]
+        ? [
+            { id: 'sup', label: tr('subInv'), icon: 'package' },
+            { id: 'ops', label: tr('subRc'),  icon: 'receipt' }
+          ]
         : [
             { id: 'home',  label: tr('navHome'),  icon: 'home' },
             { id: 'cash',  label: tr('navCash'),  icon: 'wallet' },
@@ -849,7 +893,7 @@
     }
 
     function go(t) {
-      if (state.user && state.user.role === 'supply' && t !== 'sup') t = 'sup';
+      if (state.user && state.user.role === 'supply' && t !== 'sup' && t !== 'ops') t = 'sup';
       if (state.tab !== t) { state.tab = t; save(); pushNavGuard(); }
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1053,7 +1097,23 @@
     // ================= 1. КАССЫ =================
     function viewCash() {
       const show = state.user.branch ? [state.user.branch] : BRANCHES;
-      return `<div class="space-y-3">${show.map(b => {
+      const totCash = show.reduce((s, b) => s + Number((state.balances[b] || {}).cash_tjs || 0) + Number((state.balances[b] || {}).card_tjs || 0), 0);
+      const showDebt = (!state.user.branch || state.user.branch === 'Мехкалон') && state.summary && state.summary.length > 0;
+      const totDebt = showDebt ? state.summary.reduce((s, r) => s + Number(r.debt || 0), 0) : 0;
+      const sepCard = `<div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
+        <div class="grid ${showDebt ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 text-center">
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5">
+            <div class="text-[10px] font-semibold text-emerald-600">${esc(tr('cashTotalSales'))}</div>
+            <div class="font-extrabold text-base text-emerald-600 mt-0.5">${fmt(totCash, 'TJS')}</div>
+          </div>
+          ${showDebt ? `<div class="bg-rose-500/10 border border-rose-500/30 rounded-xl p-2.5">
+            <div class="text-[10px] font-semibold text-rose-500">${esc(tr('supplierDebtSep'))}</div>
+            <div class="font-extrabold text-base text-rose-500 mt-0.5">${fmt(totDebt, 'TJS')}</div>
+          </div>` : ''}
+        </div>
+        <div class="text-[11px] themed-muted text-center">${esc(tr('cashDebtNote'))}</div>
+      </div>`;
+      return `<div class="space-y-3">${sepCard}${show.map(b => {
         const w = state.balances[b] || { cash_tjs: 0, card_tjs: 0, rub: 0, usd: 0 };
         return `<div class="surface-card rounded-2xl border p-4 shadow-xs">
           <div class="flex justify-between items-center mb-3"><span class="font-bold">${esc(tr('nurShort'))} / ${b}</span><span class="text-xs font-bold text-emerald-500">${fmt(w.cash_tjs + w.card_tjs, 'TJS')}</span></div>
@@ -1134,11 +1194,15 @@
     // ================= 3. РАСЧЁТЫ (ФИЛЬТР ПО ДАТЕ + СОРТИРОВКА + ФОТО ЧЕКОВ) =================
     function viewOps() {
       const rcCount = (state.receipts || []).length;
+      if (state.user.role === 'supply') {
+        ui.opsSub = 'receipts';
+        return `<div class="space-y-3"><div id="opsSubWrap"></div></div>`;
+      }
       return `<div class="space-y-4">
         <div class="grid grid-cols-3 gap-1.5 surface-card p-1.5 rounded-2xl border shadow-xs text-xs font-bold">
-          <button onclick="ui.opsSub='receipts';renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='receipts'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subRc'))} (${rcCount})</button>
-          <button onclick="ui.opsSub='summary';renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='summary'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subSum'))}</button>
-          <button onclick="ui.opsSub='manual';renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='manual'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subManual'))}</button>
+          <button onclick="ui.opsSub='receipts';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='receipts'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subRc'))} (${rcCount})</button>
+          <button onclick="ui.opsSub='summary';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='summary'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subSum'))}</button>
+          <button onclick="ui.opsSub='manual';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='manual'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subManual'))}</button>
         </div>
         <div id="opsSubWrap"></div>
       </div>`;
@@ -1173,6 +1237,9 @@
               <button onclick="ui.rcQ='';ui.rcBranch='';ui.rcFrom='';ui.rcTo='';ui.rcSort='new';ui.rcPhotoOnly=false;renderOpsSub()" class="text-emerald-600 font-bold underline">${esc(tr('reset'))}</button>
             </div>
           </div>
+          ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин')
+            ? `<button onclick="openAddManualReceipt()" class="btn-tap w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs">${esc(tr('addReceiptBtn'))}</button>`
+            : ''}
           <div id="rcStats" class="grid grid-cols-2 gap-2 text-center text-xs"></div>
           <div id="rcList" class="space-y-2.5"></div>
         </div>`;
@@ -1267,9 +1334,9 @@
       const rets = (state.supplies && state.supplies.returns) || [];
       return `<div class="space-y-3">
         <div class="grid grid-cols-3 gap-1.5 surface-card p-1.5 rounded-2xl border shadow-xs text-xs font-bold">
-          <button onclick="ui.supSub='invoices';renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='invoices'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subInv'))} (${invs.length})</button>
-          <button onclick="ui.supSub='returns';renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='returns'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subRet'))} (${rets.length})</button>
-          <button onclick="ui.supSub='summary';renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='summary'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subPay'))}</button>
+          <button onclick="ui.supSub='invoices';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='invoices'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subInv'))} (${invs.length})</button>
+          <button onclick="ui.supSub='returns';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='returns'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subRet'))} (${rets.length})</button>
+          <button onclick="ui.supSub='summary';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='summary'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subPay'))}</button>
         </div>
         <div id="supSubWrap"></div>
       </div>`;
@@ -1305,6 +1372,9 @@
               <button onclick="ui.invQ='';ui.invSup='';ui.invFrom='';ui.invTo='';ui.invSort='new';ui.invPhotoOnly=false;renderSupSub()" class="text-emerald-600 font-bold underline">${esc(tr('reset'))}</button>
             </div>
           </div>
+          ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин')
+            ? `<button onclick="openAddManualInvoice()" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">${esc(tr('addInvBtn'))}</button>`
+            : ''}
           <div id="invStats" class="grid grid-cols-2 gap-2 text-center text-xs"></div>
           <div id="invList" class="space-y-2.5"></div>
         </div>`;
@@ -1375,7 +1445,7 @@
         </div>
         <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
           <h3 class="font-bold text-sm">${esc(tr('historyTitle'))}</h3>
-          ${(state.barter || []).map((b, idx) => `<div class="p-2.5 rounded-xl surface-soft border flex items-center gap-3 text-xs">${b.photoUrl?`<button onclick="openBarterPhoto(${idx})" class="shrink-0 w-12 h-12 rounded-lg overflow-hidden border"><img src="${esc(driveImgUrl(b.photoUrl))}" class="w-full h-full object-cover"></button>`:''}<div class="min-w-0 flex-1"><b>${esc(b.supplier)}</b> (${b.discount}%)<div class="themed-muted truncate">${esc(b.date)} • ${esc(b.comment||'')}</div></div><b class="text-indigo-500">${fmt(b.amount,'TJS')}</b></div>`).join('') || `<div class="py-3 text-center text-xs themed-muted">${esc(tr('empty'))}</div>`}
+          ${(state.barter || []).map((b, idx) => `<div class="p-2.5 rounded-xl surface-soft border flex items-center gap-3 text-xs">${b.photoUrl?`<button onclick="openBarterPhoto(${idx})" class="shrink-0 w-12 h-12 rounded-lg overflow-hidden border"><img src="${esc(driveImgUrl(b.photoUrl))}" class="w-full h-full object-cover"></button>`:''}<div class="min-w-0 flex-1"><b>${esc(b.supplier)}</b> (${b.discount}%)<div class="themed-muted truncate">${esc(b.date)} • ${esc(b.comment||'')}</div></div><div class="text-right shrink-0 space-y-1"><div class="font-bold text-indigo-500">${fmt(b.amount,'TJS')}</div><div class="flex gap-1 justify-end"><button onclick="openEditBarter(${idx})" class="btn-tap text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-500 border border-indigo-500/30">${esc(tr('editBtn'))}</button><button onclick="confirmDeleteBarter(${idx})" class="btn-tap text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-500 border border-rose-500/30">${esc(tr('delBtn'))}</button></div></div></div>`).join('') || `<div class="py-3 text-center text-xs themed-muted">${esc(tr('empty'))}</div>`}
         </div></div>`;
     }
     function openBarterPhoto(idx) {
@@ -1386,6 +1456,150 @@
       const p = { role: state.user.role, userName: state.user.name, supplier: document.getElementById('bSup').value.trim(), amount: Number(document.getElementById('bAmt').value||0), discount: Number(document.getElementById('bDisc').value||0), comment: document.getElementById('bCom').value.trim(), photoBase64: barterPhoto };
       if (!p.supplier || p.amount <= 0) return toast(tr('needBarterFields'), true);
       try { await api('addBarter', p); await refresh(true, true); barterPhoto = ''; toast(tr('barterSaved')); } catch (e) { toast(e.message, true); }
+    }
+
+    function openEditBarter(idx) {
+      const b = (state.barter || [])[idx]; if (!b) return;
+      editBarterPhoto = '';
+      modal(tr('editBarterTitle'), `
+        <input id="ebSup" value="${esc(b.supplier)}" placeholder="${esc(tr('supReqPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="ebAmt" type="number" step="0.01" value="${b.amount}" placeholder="${esc(tr('sumTjsPh'))}" class="rounded-xl border px-3 py-2.5 text-sm font-bold">
+          <input id="ebDisc" type="number" step="0.5" value="${b.discount}" placeholder="${esc(tr('discPh'))}" class="rounded-xl border px-3 py-2.5 text-sm font-bold">
+        </div>
+        <textarea id="ebCom" rows="2" placeholder="${esc(tr('commentPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">${esc(b.comment || '')}</textarea>
+        <div class="text-xs themed-muted">${esc(tr('photoLbl'))}</div>
+        <input type="file" accept="image/*" onchange="compressImg(this,'ebPrev','editBarter')" class="w-full text-xs">
+        <div id="ebPrev"></div>
+        <button onclick="confirmEditBarter(${b.rowNum || 0})" class="btn-tap w-full bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('saveChangesBtn'))}</button>
+      `);
+    }
+    function confirmEditBarter(rowNum) {
+      const supplier = (document.getElementById('ebSup').value || '').trim();
+      const amount = Number(document.getElementById('ebAmt').value || 0);
+      const discount = Number(document.getElementById('ebDisc').value || 0);
+      const comment = (document.getElementById('ebCom').value || '').trim();
+      if (!supplier || amount <= 0) return toast(tr('needBarterFields'), true);
+      pendingBarterEdit = { role: state.user.role, rowNum, supplier, amount, discount, comment, photoBase64: editBarterPhoto };
+      modal(tr('confirmEditTitle'), `
+        <div class="text-sm text-center py-2">${esc(tr('confirmEditText'))}</div>
+        <div class="surface-soft border rounded-xl p-3 text-xs space-y-1">
+          <div><b>${esc(supplier)}</b> (${discount}%)</div>
+          <div class="font-bold text-indigo-500">${fmt(amount, 'TJS')}</div>
+          ${comment ? `<div class="themed-muted">${esc(comment)}</div>` : ''}
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="closeModal()" class="btn-tap surface-soft border font-bold py-3 rounded-xl text-xs">${esc(tr('cancelBtn'))}</button>
+          <button onclick="executeEditBarter()" class="btn-tap bg-rose-600 text-white font-bold py-3 rounded-xl text-xs">${esc(tr('confirmYes'))}</button>
+        </div>
+      `);
+    }
+    async function executeEditBarter() {
+      if (!pendingBarterEdit) return;
+      try {
+        await api('updateBarter', pendingBarterEdit);
+        pendingBarterEdit = null; editBarterPhoto = '';
+        closeModal();
+        toast(tr('barterUpdated'));
+        await refresh(true, true);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function confirmDeleteBarter(idx) {
+      const b = (state.barter || [])[idx]; if (!b) return;
+      modal(tr('confirmDelTitle'), `
+        <div class="text-sm text-center py-2">${esc(tr('confirmDelText'))}</div>
+        <div class="surface-soft border rounded-xl p-3 text-xs space-y-1">
+          <div><b>${esc(b.supplier)}</b> (${b.discount}%)</div>
+          <div class="font-bold text-rose-500">${fmt(b.amount, 'TJS')}</div>
+          ${b.comment ? `<div class="themed-muted">${esc(b.comment)}</div>` : ''}
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="closeModal()" class="btn-tap surface-soft border font-bold py-3 rounded-xl text-xs">${esc(tr('cancelBtn'))}</button>
+          <button onclick="executeDeleteBarter(${b.rowNum || 0})" class="btn-tap bg-rose-600 text-white font-bold py-3 rounded-xl text-xs">${esc(tr('confirmDelYes'))}</button>
+        </div>
+      `);
+    }
+    async function executeDeleteBarter(rowNum) {
+      if (!rowNum) return;
+      try {
+        await api('deleteBarter', { role: state.user.role, rowNum });
+        closeModal();
+        toast(tr('barterDeleted'));
+        await refresh(true, true);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function openAddManualReceipt() {
+      manualPhoto = '';
+      const defBr = state.user.branch || 'Аромат';
+      modal(tr('addReceiptTitle'), `
+        <select id="mrBr" ${state.user.branch ? 'disabled' : ''} class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">
+          ${['Аромат', 'Витамин', 'Мехкалон'].map(b => `<option value="${b}" ${b===defBr?'selected':''}>${b}</option>`).join('')}
+        </select>
+        <input id="mrSender" placeholder="${esc(tr('senderPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
+        <input id="mrRec" placeholder="${esc(tr('recipientPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
+        <input id="mrCard" placeholder="${esc(tr('cardPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
+        <input id="mrAmt" type="number" step="0.01" placeholder="${esc(tr('sumTjsPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-bold">
+        <input id="mrSup" placeholder="${esc(tr('thSup'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
+        <div class="text-xs themed-muted">${esc(tr('photoLbl'))}</div>
+        <input type="file" accept="image/*" onchange="compressImg(this,'mrPrev','manual')" class="w-full text-xs">
+        <div id="mrPrev"></div>
+        <button onclick="saveManualReceipt()" class="btn-tap w-full bg-sky-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('saveBtn'))}</button>
+      `);
+    }
+    async function saveManualReceipt() {
+      const p = {
+        branch: document.getElementById('mrBr').value,
+        sender: (document.getElementById('mrSender').value || '').trim(),
+        recipient: (document.getElementById('mrRec').value || '').trim(),
+        card: (document.getElementById('mrCard').value || '').trim(),
+        amount: Number(document.getElementById('mrAmt').value || 0),
+        supplier: (document.getElementById('mrSup').value || '').trim(),
+        photoBase64: manualPhoto,
+        userName: state.user.name
+      };
+      if (p.amount <= 0 || (!p.recipient && !p.supplier)) return toast(tr('needRcFields'), true);
+      try {
+        await api('addManualReceipt', p);
+        manualPhoto = ''; closeModal();
+        toast(tr('receiptSaved'));
+        await refresh(true, true);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function openAddManualInvoice() {
+      manualPhoto = '';
+      const defBr = state.user.branch || 'Аромат';
+      modal(tr('addInvTitle'), `
+        <select id="miBr" ${state.user.branch ? 'disabled' : ''} class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">
+          ${['Аромат', 'Витамин', 'Мехкалон'].map(b => `<option value="${b}" ${b===defBr?'selected':''}>${b}</option>`).join('')}
+        </select>
+        <input id="miSup" placeholder="${esc(tr('supReqPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">
+        <input id="miAmt" type="number" step="0.01" placeholder="${esc(tr('sumTjsPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-bold">
+        <input id="miNote" placeholder="${esc(tr('notePh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
+        <div class="text-xs themed-muted">${esc(tr('photoLbl'))}</div>
+        <input type="file" accept="image/*" onchange="compressImg(this,'miPrev','manual')" class="w-full text-xs">
+        <div id="miPrev"></div>
+        <button onclick="saveManualInvoice()" class="btn-tap w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('saveBtn'))}</button>
+      `);
+    }
+    async function saveManualInvoice() {
+      const p = {
+        branch: document.getElementById('miBr').value,
+        supplier: (document.getElementById('miSup').value || '').trim(),
+        amount: Number(document.getElementById('miAmt').value || 0),
+        note: (document.getElementById('miNote').value || '').trim(),
+        photoBase64: manualPhoto,
+        userName: state.user.name
+      };
+      if (!p.supplier || p.amount <= 0) return toast(tr('needInvFields'), true);
+      try {
+        await api('addManualInvoice', p);
+        manualPhoto = ''; closeModal();
+        toast(tr('invSaved'));
+        await refresh(true, true);
+      } catch (e) { toast(e.message, true); }
     }
 
     // ================= 6. АДМИН-ПАНЕЛЬ =================
@@ -1464,11 +1678,17 @@
     document.getElementById('lgCode').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
-    if (state.user && localStorage.getItem(BIO_KEY)) {
+    if (state.user && sessionStorage.getItem(SES_KEY) === '1') {
+      pushNavGuard();
+    } else if (state.user && localStorage.getItem(BIO_KEY)) {
       const ov = document.getElementById('bioOverlay');
       document.getElementById('bioUserLbl').textContent = state.user.name + ' (' + state.user.login + ')';
       ov.classList.remove('hidden'); ov.classList.add('flex');
-    } else if (state.user) { pushNavGuard(); }
+      setTimeout(() => verifyBiometric(true), 120);
+    } else if (state.user) {
+      sessionStorage.setItem(SES_KEY, '1');
+      pushNavGuard();
+    }
     render();
   </script>
 </body>
