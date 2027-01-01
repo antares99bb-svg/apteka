@@ -226,6 +226,7 @@
         <div id="hdrSub" class="text-[11px] opacity-80 truncate"></div>
       </div>
       <div class="flex gap-1 shrink-0 items-center">
+        <button onclick="openAiAssistant()" class="btn-tap px-2 py-1.5 rounded-lg bg-indigo-500/80 text-white text-[11px] font-extrabold" title="ИИ-ассистент">✨ ИИ</button>
         <button onclick="cycleLang()" id="hdrLangBtn" class="btn-tap px-2 py-1.5 rounded-lg bg-white/15 text-[11px] font-extrabold">RU</button>
         <button onclick="openThemePicker()" class="btn-tap p-2 rounded-lg bg-white/15" title="Тема"><i data-lucide="palette" class="w-4 h-4"></i></button>
         <button onclick="setupBiometric()" class="btn-tap p-2 rounded-lg bg-white/15" title="Face ID"><i data-lucide="fingerprint" class="w-4 h-4"></i></button>
@@ -242,7 +243,7 @@
     const isLive = Boolean(API_URL && API_URL.startsWith('https://'));
     const BRANCHES = ['Мехкалон', 'Аромат', 'Витамин'];
     const MEHK = ['Мунир', 'Сабохат', 'Мухаммад'];
-    const KEY = 'nur_clean_2027';
+    const KEY = 'nur_clean_2027_v14';
     const DEV_KEY = 'nur_device_id';
     const BIO_KEY = 'nur_bio_v1';
     const SES_KEY = 'nur_session_active';
@@ -360,7 +361,7 @@
         confirmDelText: 'Вы уверены, что хотите удалить эту запись бартера? Действие нельзя отменить.',
         confirmDelYes: 'Да, удалить', barterDeleted: 'Запись бартера удалена',
         cashTotalSales: 'Итог кассы (от продаж)', supplierDebtSep: 'Долг поставщикам (отдельно)',
-        cashDebtNote: 'Касса считается от продаж и не уменьшается автоматически от чеков/долгов поставщикам.',
+        cashDebtNote: 'Умная касса: продажи − расходы (нал/безнал) − чеки 2027 (с карты).',
         aiBtnRc: '✨ Распознать до 10 чеков (Gemini)', aiBtnInv: '✨ Распознать до 10 накладных (Gemini)',
         aiTitleRc: 'Gemini — чеки (до 10 фото)', aiTitleInv: 'Gemini — накладные (до 10 фото)',
         aiAutoBranch: 'Автопривязка к филиалу',
@@ -371,6 +372,19 @@
         aiSavedDone: 'Сохранено в базу', aiNoFiles: 'Выберите хотя бы 1 фото',
         aiMax10: 'Выбрано больше 10 фото — обработаны первые 10',
         returnTjsPh: 'Возврат TJS (необяз.)', grossTjsPh: 'Сумма заказа TJS *', netToPay: 'Итого к оплате',
+        navExp: 'Расходы', navTransf: 'Перемещения',
+        expTitle: 'Расходы (отдельно)', expAddBtn: 'Сохранить расход',
+        expMethodCash: 'Наличные', expMethodCard: 'Безнал (карта)',
+        expSaved: 'Расход сохранён', expDeleted: 'Расход удалён',
+        trfTitle: 'Перемещение между аптеками', trfFrom: 'Откуда', trfTo: 'Куда',
+        trfSaveBtn: 'Записать перемещение', trfSaved: 'Перемещение записано',
+        dailyWaBtn: 'Итог дня шефу (WhatsApp)', supWaBtn: 'Отчёт менеджеру (WhatsApp)',
+        barterIn: 'Приход (покупка)', barterOut: 'Продажа', barterSumTitle: 'Сводка по бартерам',
+        fxTitle: 'Иностранная валюта (если есть, иначе 0)',
+        aiTitle: 'ИИ-ассистент Аптека Нур', aiPh: 'Спросите, например: сколько переводов Пойтахт?',
+        aiSend: 'Спросить', aiThinking: 'Думаю...',
+        phonesTitle: 'Номера WhatsApp', bossPhoneLbl: 'Телефон шефа', supPhoneLbl: 'Телефон менеджера',
+        savePhonesBtn: 'Сохранить номера', phonesSaved: 'Номера сохранены',
         roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Снабженец', manager: 'Ответственный' },
         statusMap: { 'АКТИВЕН': 'АКТИВЕН', 'ИСПОЛЬЗОВАН': 'ИСПОЛЬЗОВАН', 'ОТОЗВАН': 'ОТОЗВАН', 'УСПЕХ': 'УСПЕХ', 'ОТКАЗ': 'ОТКАЗ', 'ОШИБКА': 'ОШИБКА', 'ЗАКРЫТ': 'ЗАКРЫТ' }
       },
@@ -479,7 +493,7 @@
         confirmDelText: 'Оё мутмаин ҳастед, ки мехоҳед ин сабти бартерро нест кунед? Бозгашт нест.',
         confirmDelYes: 'Бале, нест кунед', barterDeleted: 'Сабти бартер нест карда шуд',
         cashTotalSales: 'Ҷамъи хазина (аз фурӯш)', supplierDebtSep: 'Қарзи таъминкунандагон (ҷудогона)',
-        cashDebtNote: 'Хазина аз фурӯш ҳисоб мешавад ва аз чекҳо/қарзи таъминкунандагон худкор кам намешавад.',
+        cashDebtNote: 'Хазинаи оқил: фурӯш − хароҷот (нақд/корт) − чекҳо 2027 (аз корт).',
         aiBtnRc: '✨ Шинохти то 10 чек (Gemini)', aiBtnInv: '✨ Шинохти то 10 ҳуҷҷат (Gemini)',
         aiTitleRc: 'Gemini — чекҳо (то 10 акс)', aiTitleInv: 'Gemini — ҳуҷҷатҳо (то 10 акс)',
         aiAutoBranch: 'Пайвасти худкор ба филиал',
@@ -490,6 +504,19 @@
         aiSavedDone: 'Ба база захира шуд', aiNoFiles: 'Ҳадди ақал 1 аксро интихоб кунед',
         aiMax10: 'Зиёда аз 10 акс интихоб шуд — аввалин 10 акс коркард мешавад',
         returnTjsPh: 'Бозгашт TJS (ихтиёрӣ)', grossTjsPh: 'Маблағи фармоиш TJS *', netToPay: 'Ҷамъ барои пардохт',
+        navExp: 'Хароҷот', navTransf: 'Интиқол',
+        expTitle: 'Хароҷот (ҷудогона)', expAddBtn: 'Захираи хароҷот',
+        expMethodCash: 'Нақд', expMethodCard: 'Ғайринақд (корт)',
+        expSaved: 'Хароҷот захира шуд', expDeleted: 'Хароҷот нест карда шуд',
+        trfTitle: 'Интиқол байни дорухонаҳо', trfFrom: 'Аз куҷо', trfTo: 'Ба куҷо',
+        trfSaveBtn: 'Сабти интиқол', trfSaved: 'Интиқол сабт шуд',
+        dailyWaBtn: 'Ҷамъбасти рӯз ба роҳбар (WhatsApp)', supWaBtn: 'Ҳисобот ба менеҷер (WhatsApp)',
+        barterIn: 'Воридот (харид)', barterOut: 'Фурӯш', barterSumTitle: 'Ҷамъбасти бартерҳо',
+        fxTitle: 'Асъори хориҷӣ (агар нест — 0)',
+        aiTitle: 'Ёвари ИИ Дорухонаи Нур', aiPh: 'Пурсед: чанд интиқол ба Пойтахт шуд?',
+        aiSend: 'Пурсидан', aiThinking: 'Ҷустуҷӯ...',
+        phonesTitle: 'Рақамҳои WhatsApp', bossPhoneLbl: 'Рақами роҳбар', supPhoneLbl: 'Рақами менеҷер',
+        savePhonesBtn: 'Захираи рақамҳо', phonesSaved: 'Рақамҳо захира шуданд',
         roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Таъминкунанда', manager: 'Масъул' },
         statusMap: { 'АКТИВЕН': 'ФАЪОЛ', 'ИСПОЛЬЗОВАН': 'ИСТИФОДА ШУД', 'ОТОЗВАН': 'БЕКОР ШУД', 'УСПЕХ': 'МУВАФФАҚ', 'ОТКАЗ': 'РАД ШУД', 'ОШИБКА': 'ХАТО', 'ЗАКРЫТ': 'ПӮШИДА' }
       }
@@ -501,8 +528,9 @@
     const trRole = r => (I18N[lang].roleMap && I18N[lang].roleMap[r]) || r;
     const trStatus = st => (I18N[lang].statusMap && I18N[lang].statusMap[st]) || st;
     function fmtDateLong(d) {
-      if (lang === 'tg') return `${TG_DAYS[d.getDay()]}, ${d.getDate()} ${TG_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-      return d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const tj = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Dushanbe' }));
+      if (lang === 'tg') return `${TG_DAYS[tj.getDay()]}, ${tj.getDate()} ${TG_MONTHS[tj.getMonth()]} ${tj.getFullYear()}`;
+      return tj.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     function applyTheme(th) {
@@ -598,7 +626,7 @@
         },
         ops: [], receipts: [], barter: [],
         supplies: { invoices: [], returns: [], invPayments: [] },
-        summary: [], news: [],
+        summary: [], news: [], expenses: [], transfers: [], barterSummary: [], phones: { bossWa: '992981038959', supplierWa: '' },
         admin: { users: [], codes: [], logs: [] },
         weather: { temp: 12, wind: 4, hum: 42, code: 1, isDay: 1, city: '' }
       };
@@ -848,6 +876,10 @@
         state.summary = d.summary;
         state.ops = d.ops;
         state.barter = d.barter;
+        state.barterSummary = d.barterSummary || [];
+        state.expenses = d.expenses || [];
+        state.transfers = d.transfers || [];
+        if (d.phones) state.phones = d.phones;
         state.news = d.news || [];
         state.salaryPct = d.salaryPct || 1.5;
         save(); renderContent();
@@ -892,6 +924,8 @@
             { id: 'home',  label: tr('navHome'),  icon: 'home' },
             { id: 'cash',  label: tr('navCash'),  icon: 'wallet' },
             { id: 'shift', label: tr('navShift'), icon: 'clipboard-check' },
+            { id: 'exp',   label: tr('navExp'),   icon: 'wallet-cards' },
+            { id: 'transf',label: tr('navTransf'),icon: 'repeat' },
             { id: 'ops',   label: tr('navOps'),   icon: 'arrow-left-right' },
             { id: 'sup',   label: tr('navSup'),   icon: 'package' }
           ];
@@ -928,6 +962,8 @@
       else if (state.tab === 'shift') { c.innerHTML = viewShift(); calcShift(); }
       else if (state.tab === 'ops') { c.innerHTML = viewOps(); renderOpsSub(); }
       else if (state.tab === 'sup') { c.innerHTML = viewSupplies(); renderSupSub(); }
+      else if (state.tab === 'exp') c.innerHTML = viewExpenses();
+      else if (state.tab === 'transf') c.innerHTML = viewTransfers();
       else if (state.tab === 'barter') c.innerHTML = viewBarter();
       else if (state.tab === 'admin') { c.innerHTML = viewAdmin(); }
       if (window.lucide) lucide.createIcons();
@@ -944,6 +980,15 @@
       return { label: tr('wCloud'), icon: isDay ? 'cloud-sun' : 'cloud-moon', cls: isDay ? 'weather-sun' : 'weather-night' };
     }
 
+    function weatherPhotoUrl(code, isDay) {
+      if (!isDay) return 'https://images.unsplash.com/photo-1507400492013-162706c8c05e?auto=format&fit=crop&w=1000&q=70';
+      if (code === 0) return 'https://images.unsplash.com/photo-1501630834273-4b5604d2ee31?auto=format&fit=crop&w=1000&q=70';
+      if ([45, 48].includes(code)) return 'https://images.unsplash.com/photo-1487621167305-5d248087c724?auto=format&fit=crop&w=1000&q=70';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1000&q=70';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'https://images.unsplash.com/photo-1491002052546-bf38f186af56?auto=format&fit=crop&w=1000&q=70';
+      return 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1000&q=70';
+    }
+
     function viewHome() {
       const w = state.weather || { temp: 12, wind: 4, hum: 42, code: 1, isDay: 1, city: '' };
       const wm = weatherMeta(w.code, w.isDay);
@@ -958,7 +1003,7 @@
 
       return `
         <div class="space-y-4">
-          <div class="relative overflow-hidden rounded-3xl p-6 text-white shadow-xl ${wm.cls}">
+          <div class="relative overflow-hidden rounded-3xl p-6 text-white shadow-xl ${wm.cls}" style="background-image:linear-gradient(135deg,rgba(2,6,23,.58),rgba(6,78,59,.45)),url('${weatherPhotoUrl(w.code, w.isDay)}');background-size:cover;background-position:center;">
             ${rainHtml}
             <div class="relative z-10 flex items-start justify-between gap-4">
               <div>
@@ -1052,7 +1097,7 @@
         const dt = document.getElementById('liveDate');
         if (!el) return;
         const n = new Date();
-        el.textContent = n.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        el.textContent = n.toLocaleTimeString('ru-RU', { timeZone: 'Asia/Dushanbe', hour: '2-digit', minute: '2-digit', second: '2-digit' });
         if (dt) dt.textContent = fmtDateLong(n);
       };
       tick();
@@ -1182,6 +1227,14 @@
             <label>${esc(tr('cardAlif'))}<input id="pAlif" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border px-2.5 py-2 font-bold"></label>
           </div>
         </div>
+        <div class="border-t pt-3 space-y-2"><div class="text-xs font-bold text-amber-500 uppercase">${esc(tr('fxTitle'))}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <label>USD<input id="fxUsd" type="number" step="0.01" value="0" class="w-full mt-1 rounded-lg border px-2.5 py-2 font-bold"></label>
+            <label>Курс USD<input id="fxUsdRate" type="number" step="0.01" value="0" class="w-full mt-1 rounded-lg border px-2.5 py-2"></label>
+            <label>RUB<input id="fxRub" type="number" step="0.01" value="0" class="w-full mt-1 rounded-lg border px-2.5 py-2 font-bold"></label>
+            <label>Курс RUB<input id="fxRubRate" type="number" step="0.01" value="0" class="w-full mt-1 rounded-lg border px-2.5 py-2"></label>
+          </div>
+        </div>
         <div class="border-t pt-3 space-y-2"><div class="text-xs font-bold text-indigo-500 uppercase">${esc(tr('salary'))}</div>
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <label>${esc(tr('bonus'))}<input id="sBonus" type="number" step="0.01" oninput="calcShift()" class="w-full mt-1 rounded-lg border px-2.5 py-2"></label>
@@ -1213,7 +1266,7 @@
       const br = document.getElementById('sBranch').value, ph = (document.getElementById('sPh').value || '').trim(), date = document.getElementById('sDate').value;
       if (!ph) return toast(tr('needPhName'), true);
       try {
-        const res = await api('saveShift', { date, branch: br, pharmacist: ph, factCash: g('fCash'), factDC: g('fDC'), factAlif: g('fAlif'), offProg: g('fOff'), debtRepay: g('fDebt'), retExp: g('fRet'), othExp: g('fOth'), progCash: g('pCash'), progDC: g('pDC'), progAlif: g('pAlif'), bonus: g('sBonus'), penalty: g('sPen') });
+        const res = await api('saveShift', { date, branch: br, pharmacist: ph, factCash: g('fCash'), factDC: g('fDC'), factAlif: g('fAlif'), offProg: g('fOff'), debtRepay: g('fDebt'), retExp: g('fRet'), othExp: g('fOth'), progCash: g('pCash'), progDC: g('pDC'), progAlif: g('pAlif'), bonus: g('sBonus'), penalty: g('sPen'), fxUsd: g('fxUsd'), fxUsdRate: g('fxUsdRate'), fxRub: g('fxRub'), fxRubRate: g('fxRubRate') });
         state.balances = res.balances; save();
         modal(tr('shiftSavedTitle'), `<p class="text-xs bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3">${esc(tr('fact'))}: <b>${fmt(res.factTot,'TJS')}</b> • ${esc(tr('program'))}: <b>${fmt(res.progTot,'TJS')}</b> • ${esc(tr('diff'))}: <b>${fmt(res.diff,'TJS')}</b> • ${esc(tr('salShort'))}: <b>${fmt(res.sal,'TJS')}</b></p>${res.waText ? `<pre class="surface-soft p-2.5 rounded-xl text-[11px] whitespace-pre-wrap">${esc(res.waText)}</pre><a href="https://wa.me/${res.waPhone}?text=${encodeURIComponent(res.waText)}" target="_blank" class="block text-center bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">WhatsApp</a>` : ''}`);
       } catch (e) { toast(e.message, true); }
@@ -1297,16 +1350,7 @@
           <input id="oNote" placeholder="${esc(tr('commentPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
           <button onclick="saveOp()" class="btn-tap w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">${esc(tr('saveTjsBtn'))}</button>
         </div>
-        <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-3">
-          <h3 class="font-bold text-sm">${esc(tr('exTitle'))}</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <select id="exBr" ${state.user.branch?'disabled':''} class="rounded-xl border px-2.5 py-2">${BRANCHES.map(b => `<option ${b===defBr?'selected':''}>${b}</option>`).join('')}</select>
-            <select id="exFrom" class="rounded-xl border px-2.5 py-2"><option value="usd">USD</option><option value="rub">RUB</option></select>
-            <input id="exFAmt" type="number" step="0.01" placeholder="${esc(tr('exGavePh'))}" class="rounded-xl border px-2.5 py-2 font-bold">
-            <input id="exToTjs" type="number" step="0.01" placeholder="${esc(tr('exGotPh'))}" class="rounded-xl border px-2.5 py-2 font-bold">
-          </div>
-          <button onclick="doExchange()" class="btn-tap w-full bg-amber-500 text-white font-bold py-2.5 rounded-xl text-sm">${esc(tr('exBtn'))}</button>
-        </div>
+
       </div>`;
     }
 
@@ -1354,11 +1398,6 @@
       if (!p.target || p.amount <= 0) return toast(tr('needOpFields'), true);
       try { state.balances = (await api('addOp', p)).balances; save(); renderContent(); toast(tr('saved')); } catch (e) { toast(e.message, true); }
     }
-    async function doExchange() {
-      const p = { branch: document.getElementById('exBr').value, fromWallet: document.getElementById('exFrom').value, fromAmount: Number(document.getElementById('exFAmt').value || 0), toTjs: Number(document.getElementById('exToTjs').value || 0), userName: state.user.name };
-      if (p.fromAmount <= 0 || p.toTjs <= 0) return toast(tr('needExFields'), true);
-      try { state.balances = (await api('exchange', p)).balances; save(); renderContent(); toast(tr('exDone')); } catch (e) { toast(e.message, true); }
-    }
 
     // ================= 4. ПОСТАВКИ (ФИЛЬТР ПО ДАТЕ + ПОСТАВЩИКУ + СОРТИРОВКА) =================
     function viewSupplies() {
@@ -1370,6 +1409,7 @@
           <button onclick="ui.supSub='returns';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='returns'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subRet'))} (${rets.length})</button>
           <button onclick="ui.supSub='summary';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.supSub==='summary'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subPay'))}</button>
         </div>
+        <button onclick="sendSupplierWaReport()" class="btn-tap w-full bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">${esc(tr('supWaBtn'))}</button>
         <div id="supSubWrap"></div>
       </div>`;
     }
@@ -1469,6 +1509,7 @@
       return `<div class="space-y-4">
         <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-3">
           <h2 class="font-bold text-base text-indigo-500">${esc(tr('barterTitle'))}</h2>
+          <select id="bType" class="w-full rounded-xl border px-3 py-2.5 text-sm font-bold"><option value="Приход">${esc(tr('barterIn'))}</option><option value="Продажа">${esc(tr('barterOut'))}</option></select>
           <input id="bSup" placeholder="${esc(tr('supReqPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
           <div class="grid grid-cols-2 gap-2.5">
             <input id="bAmt" type="number" step="0.01" placeholder="${esc(tr('sumTjsPh'))}" class="rounded-xl border px-3 py-2.5 text-sm font-bold">
@@ -1480,7 +1521,11 @@
           <button onclick="saveBarter()" class="btn-tap w-full bg-indigo-600 text-white font-bold py-3 rounded-xl">${esc(tr('saveBarterBtn'))}</button>
         </div>
         <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
-          <h3 class="font-bold text-sm">${esc(tr('historyTitle'))}</h3>
+          <h3 class="font-bold text-sm">${esc(tr('barterSumTitle'))}</h3>
+          ${(state.barterSummary && state.barterSummary.length)
+            ? `<div class="overflow-x-auto pb-2"><table class="w-full text-xs text-left"><thead><tr class="border-b themed-muted"><th class="py-1 pr-2">${esc(tr('thSup'))}</th><th class="py-1 px-1 text-right">${esc(tr('barterIn'))}</th><th class="py-1 px-1 text-right">${esc(tr('barterOut'))}</th><th class="py-1 pl-1 text-right">Сальдо</th></tr></thead><tbody class="divide-y divide-slate-100">${state.barterSummary.map(r=>`<tr><td class="py-1.5 pr-2 font-bold">${esc(r.supplier)}</td><td class="py-1.5 px-1 text-right text-emerald-600">${fmt(r.incoming)}</td><td class="py-1.5 px-1 text-right text-sky-600">${fmt(r.sale)}</td><td class="py-1.5 pl-1 text-right font-extrabold">${fmt(r.diff,'TJS')}</td></tr>`).join('')}</tbody></table></div>`
+            : `<div class="text-xs themed-muted pb-2">${esc(tr('empty'))}</div>`}
+          <h3 class="font-bold text-sm pt-2 border-t">${esc(tr('historyTitle'))}</h3>
           ${(state.barter || []).map((b, idx) => `<div class="p-2.5 rounded-xl surface-soft border flex items-center gap-3 text-xs">${b.photoUrl?`<button onclick="openBarterPhoto(${idx})" class="shrink-0 w-12 h-12 rounded-lg overflow-hidden border"><img src="${esc(driveImgUrl(b.photoUrl))}" class="w-full h-full object-cover"></button>`:''}<div class="min-w-0 flex-1"><b>${esc(b.supplier)}</b> (${b.discount}%)<div class="themed-muted truncate">${esc(b.date)} • ${esc(b.comment||'')}</div></div><div class="text-right shrink-0 space-y-1"><div class="font-bold text-indigo-500">${fmt(b.amount,'TJS')}</div><div class="flex gap-1 justify-end"><button onclick="openEditBarter(${idx})" class="btn-tap text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-500 border border-indigo-500/30">${esc(tr('editBtn'))}</button><button onclick="confirmDeleteBarter(${idx})" class="btn-tap text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-500 border border-rose-500/30">${esc(tr('delBtn'))}</button></div></div></div>`).join('') || `<div class="py-3 text-center text-xs themed-muted">${esc(tr('empty'))}</div>`}
         </div></div>`;
     }
@@ -1489,7 +1534,7 @@
       openPhoto(tr('barterPhotoTitle'), b.photoUrl, `<b>${esc(b.supplier)}</b> • ${fmt(b.amount,'TJS')}`);
     }
     async function saveBarter() {
-      const p = { role: state.user.role, userName: state.user.name, supplier: document.getElementById('bSup').value.trim(), amount: Number(document.getElementById('bAmt').value||0), discount: Number(document.getElementById('bDisc').value||0), comment: document.getElementById('bCom').value.trim(), photoBase64: barterPhoto };
+      const p = { role: state.user.role, userName: state.user.name, type: document.getElementById('bType').value, supplier: document.getElementById('bSup').value.trim(), amount: Number(document.getElementById('bAmt').value||0), discount: Number(document.getElementById('bDisc').value||0), comment: document.getElementById('bCom').value.trim(), photoBase64: barterPhoto };
       if (!p.supplier || p.amount <= 0) return toast(tr('needBarterFields'), true);
       try { await api('addBarter', p); await refresh(true, true); barterPhoto = ''; toast(tr('barterSaved')); } catch (e) { toast(e.message, true); }
     }
@@ -1941,6 +1986,14 @@
             <button onclick="adminGenCode()" class="btn-tap w-full bg-indigo-600 text-white font-bold py-3 rounded-xl">${esc(tr('createCodeBtn'))}</button>
           </div>
           <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2"><div class="divide-y divide-slate-100 text-xs">${ad.codes.length?ad.codes.map(c=>`<div class="py-2 flex items-center justify-between gap-2"><div><b class="tracking-widest ${c.status==='АКТИВЕН'?'text-indigo-500':'themed-muted line-through'}">${esc(c.code)}</b> <span class="text-[10px] font-bold">${esc(trStatus(c.status))}</span><div class="themed-muted">${esc(tr('forLbl'))} ${esc(c.target)} • ${esc(c.created)}</div></div>${c.status==='АКТИВЕН'?`<button onclick="adminRevokeCode('${esc(c.code)}')" class="px-2.5 py-1 rounded bg-rose-500/15 text-rose-500 font-bold text-[11px]">${esc(tr('revokeBtn'))}</button>`:''}</div>`).join(''):`<div class="py-4 text-center themed-muted">${esc(tr('empty'))}</div>`}</div></div></div>` : ''}
+        <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2.5 text-xs">
+          <h3 class="font-bold text-sm">${esc(tr('phonesTitle'))}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label>${esc(tr('bossPhoneLbl'))}<input id="phBoss" value="${esc((state.phones||{}).bossWa || '992981038959')}" class="w-full mt-1 rounded-xl border px-3 py-2 font-semibold"></label>
+            <label>${esc(tr('supPhoneLbl'))}<input id="phSup" value="${esc((state.phones||{}).supplierWa || '')}" placeholder="992..." class="w-full mt-1 rounded-xl border px-3 py-2 font-semibold"></label>
+          </div>
+          <button onclick="saveWaPhones()" class="btn-tap w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl">${esc(tr('savePhonesBtn'))}</button>
+        </div>
         ${ui.admSub === 'logs' ? `<div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">${esc(tr('logsTitle'))}</h3><button onclick="loadAdmin()" class="text-xs font-bold text-emerald-500 underline">${esc(tr('refresh'))}</button></div><div class="divide-y divide-slate-100 text-xs">${ad.logs.length?ad.logs.map(l=>`<div class="py-2"><b>${esc(l.login)}</b> <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${l.status==='УСПЕХ'?'bg-emerald-500/15 text-emerald-600':'bg-rose-500/15 text-rose-500'}">${esc(trStatus(l.status))}</span><div class="themed-muted">${esc(l.date)} ${esc(l.time)} • ${esc(l.device)} • ${esc(l.details)}</div></div>`).join(''):`<div class="py-4 text-center themed-muted">${esc(tr('empty'))}</div>`}</div></div>` : ''}
       </div>`;
     }
@@ -1961,6 +2014,155 @@
     async function adminAddUser() {
       const p={role:state.user.role,login:document.getElementById('nuLogin').value.trim(),pin:document.getElementById('nuPin').value.trim(),uRole:document.getElementById('nuRole').value,branch:document.getElementById('nuBranch').value,name:document.getElementById('nuName').value.trim()};
       try { await api('addUser',p); toast(tr('created')); loadAdmin(); } catch(e){ toast(e.message,true); }
+    }
+
+
+    // ================= РАСХОДЫ (ОТДЕЛЬНАЯ ВКЛАДКА) =================
+    const EXP_CATS = [
+      'Налог', 'Аренда', 'Электроэнергия', 'Вода питьевая', 'Обед', 'Ужин',
+      'Пакет', 'Зарплата сотрудников', 'Срок (лекарства)', 'Средства чистоты',
+      'Штрафы', 'Другие расходы'
+    ];
+    function viewExpenses() {
+      const defBr = state.user.branch || 'Мехкалон';
+      const list = state.expenses || [];
+      const tot = list.reduce((s, x) => s + Number(x.amount || 0), 0);
+      return `<div class="space-y-4">
+        <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-3">
+          <h2 class="font-bold text-base text-rose-500">${esc(tr('expTitle'))}</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <select id="expBr" ${state.user.branch?'disabled':''} class="rounded-xl border px-3 py-2.5 font-semibold">${BRANCHES.map(b=>`<option value="${b}" ${b===defBr?'selected':''}>${b}</option>`).join('')}</select>
+            <select id="expMethod" class="rounded-xl border px-3 py-2.5 font-semibold"><option value="Наличные">${esc(tr('expMethodCash'))}</option><option value="Безнал">${esc(tr('expMethodCard'))}</option></select>
+          </div>
+          <select id="expCat" class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">${EXP_CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
+          <input id="expAmt" type="number" step="0.01" placeholder="${esc(tr('sumTjsPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-bold">
+          <input id="expCom" placeholder="${esc(tr('commentPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
+          <button onclick="saveExpense()" class="btn-tap w-full bg-rose-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('expAddBtn'))}</button>
+        </div>
+        <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
+          <div class="flex justify-between items-center"><h3 class="font-bold text-sm">${esc(tr('historyTitle'))}</h3><b class="text-rose-500 text-sm">${fmt(tot,'TJS')}</b></div>
+          <div class="divide-y divide-slate-100 text-xs">${list.length ? list.map(e => `
+            <div class="py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1"><b>${esc(e.category)}</b> <span class="px-1.5 py-0.5 rounded bg-slate-500/15 text-[10px]">${esc(e.method)}</span>
+              <div class="themed-muted truncate">${esc(e.date)} • ${esc(e.branch)}${e.comment?' • '+esc(e.comment):''}</div></div>
+              <div class="text-right shrink-0"><b class="text-rose-500">${fmt(e.amount,'TJS')}</b>
+              <button onclick="removeExpense('${esc(e.id)}')" class="block text-[10px] themed-muted hover:text-rose-500 ml-auto">${esc(tr('delBtn'))}</button></div>
+            </div>`).join('') : `<div class="py-3 text-center themed-muted">${esc(tr('empty'))}</div>`}</div>
+        </div>
+      </div>`;
+    }
+    async function saveExpense() {
+      const p = {
+        branch: state.user.branch || document.getElementById('expBr').value,
+        userRole: state.user.role, userBranch: state.user.branch || '',
+        category: document.getElementById('expCat').value,
+        method: document.getElementById('expMethod').value,
+        amount: Number(document.getElementById('expAmt').value || 0),
+        comment: (document.getElementById('expCom').value || '').trim(),
+        userName: state.user.name
+      };
+      if (p.amount <= 0) return toast(tr('needOpFields'), true);
+      try {
+        await api('addExpense', p);
+        toast(tr('expSaved'));
+        await refresh(true, true);
+      } catch (e) { toast(e.message, true); }
+    }
+    async function removeExpense(id) {
+      try { await api('deleteExpense', { id }); toast(tr('expDeleted')); await refresh(true, true); } catch (e) { toast(e.message, true); }
+    }
+
+    // ================= ПЕРЕМЕЩЕНИЯ МЕЖДУ АПТЕКАМИ =================
+    function viewTransfers() {
+      const list = state.transfers || [];
+      return `<div class="space-y-4">
+        <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-3">
+          <h2 class="font-bold text-base text-sky-500">${esc(tr('trfTitle'))}</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <label>${esc(tr('trfFrom'))}<select id="trfFrom" class="w-full mt-1 rounded-xl border px-3 py-2.5 font-semibold">${BRANCHES.map(b=>`<option value="${b}">${b}</option>`).join('')}</select></label>
+            <label>${esc(tr('trfTo'))}<select id="trfTo" class="w-full mt-1 rounded-xl border px-3 py-2.5 font-semibold">${BRANCHES.map((b,i)=>`<option value="${b}" ${i===1?'selected':''}>${b}</option>`).join('')}</select></label>
+          </div>
+          <input id="trfAmt" type="number" step="0.01" placeholder="${esc(tr('sumTjsPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-bold">
+          <input id="trfCom" placeholder="${esc(tr('commentPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
+          <button onclick="saveTransfer()" class="btn-tap w-full bg-sky-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('trfSaveBtn'))}</button>
+          <button onclick="sendDailyWaReport()" class="btn-tap w-full bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">${esc(tr('dailyWaBtn'))} (+992981038959)</button>
+        </div>
+        <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
+          <h3 class="font-bold text-sm">${esc(tr('historyTitle'))}</h3>
+          <div class="divide-y divide-slate-100 text-xs">${list.length ? list.map(t => `
+            <div class="py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1"><b>${esc(t.from)} → ${esc(t.to)}</b><div class="themed-muted truncate">${esc(t.date)} ${esc(t.time)}${t.comment?' • '+esc(t.comment):''}</div></div>
+              <b class="text-sky-500 shrink-0">${fmt(t.amount,'TJS')}</b>
+            </div>`).join('') : `<div class="py-3 text-center themed-muted">${esc(tr('empty'))}</div>`}</div>
+        </div>
+      </div>`;
+    }
+    async function saveTransfer() {
+      const p = {
+        from: document.getElementById('trfFrom').value,
+        to: document.getElementById('trfTo').value,
+        amount: Number(document.getElementById('trfAmt').value || 0),
+        comment: (document.getElementById('trfCom').value || '').trim(),
+        userName: state.user.name
+      };
+      if (p.from === p.to || p.amount <= 0) return toast('Выберите разные аптеки и сумму', true);
+      try { await api('addTransfer', p); toast(tr('trfSaved')); await refresh(true, true); } catch (e) { toast(e.message, true); }
+    }
+    async function sendDailyWaReport() {
+      try {
+        const res = await api('getDailyReport', {});
+        const ph = res.phone || '992981038959';
+        window.open(`https://wa.me/${ph}?text=${encodeURIComponent(res.text)}`, '_blank');
+      } catch (e) { toast(e.message, true); }
+    }
+    async function sendSupplierWaReport() {
+      try {
+        const res = await api('getSupplierReport', {});
+        const ph = res.phone || '';
+        const url = ph ? `https://wa.me/${ph}?text=${encodeURIComponent(res.text)}` : `https://wa.me/?text=${encodeURIComponent(res.text)}`;
+        window.open(url, '_blank');
+      } catch (e) { toast(e.message, true); }
+    }
+    async function saveWaPhones() {
+      const bossWa = (document.getElementById('phBoss').value || '').trim();
+      const supplierWa = (document.getElementById('phSup').value || '').trim();
+      try {
+        const res = await api('savePhones', { role: state.user.role, bossWa, supplierWa });
+        state.phones = res.phones; save(); toast(tr('phonesSaved'));
+      } catch (e) { toast(e.message, true); }
+    }
+
+    // ================= ИИ-АССИСТЕНТ ПО ПРОГРАММЕ =================
+    function openAiAssistant() {
+      modal(tr('aiTitle'), `
+        <div id="aiChatBox" class="space-y-2 max-h-[50vh] overflow-y-auto text-xs p-1">
+          <div class="surface-soft border rounded-xl p-2.5 themed-muted">${esc(tr('aiPh'))}</div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <input id="aiQInp" placeholder="${esc(tr('aiPh'))}" onkeydown="if(event.key==='Enter')sendAiQuestion()" class="flex-1 rounded-xl border px-3 py-2.5 text-sm">
+          <button onclick="sendAiQuestion()" class="btn-tap bg-indigo-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs shrink-0">${esc(tr('aiSend'))}</button>
+        </div>
+      `);
+    }
+    async function sendAiQuestion() {
+      const inp = document.getElementById('aiQInp');
+      const box = document.getElementById('aiChatBox');
+      if (!inp || !box) return;
+      const q = inp.value.trim(); if (!q) return;
+      inp.value = '';
+      box.innerHTML += `<div class="ml-8 bg-indigo-600 text-white rounded-xl p-2.5">${esc(q)}</div>`;
+      const lid = 'aiWait' + Date.now();
+      box.innerHTML += `<div id="${lid}" class="mr-8 surface-soft border rounded-xl p-2.5 themed-muted">${esc(tr('aiThinking'))}</div>`;
+      box.scrollTop = box.scrollHeight;
+      try {
+        const res = await api('askAssistant', { question: q, role: state.user.role, branch: state.user.branch || '' });
+        const el = document.getElementById(lid);
+        if (el) el.outerHTML = `<div class="mr-4 surface-card border rounded-xl p-2.5 whitespace-pre-line leading-relaxed">${esc(res.answer)}</div>`;
+      } catch (e) {
+        const el = document.getElementById(lid);
+        if (el) el.outerHTML = `<div class="mr-4 bg-rose-500/15 border border-rose-400/40 text-rose-500 rounded-xl p-2.5">${esc(e.message)}</div>`;
+      }
+      box.scrollTop = box.scrollHeight;
     }
 
     document.getElementById('lgBtn').addEventListener('click', login);
