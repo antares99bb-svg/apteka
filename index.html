@@ -1315,10 +1315,9 @@
     function viewShiftsSummary() {
       const phs = [...new Set((shiftUi.rows || []).map(r => r.pharmacist).filter(Boolean))].sort();
       const rows = getFilteredShifts();
-      const totF = rows.reduce((s, x) => s + x.factTot, 0);
-      const totP = rows.reduce((s, x) => s + x.progTot, 0);
-      const totD = rows.reduce((s, x) => s + x.diff, 0);
-      const totS = rows.reduce((s, x) => s + x.sal, 0);
+      const sum = k => rows.reduce((s, x) => s + Number(x[k] || 0), 0);
+      const totF = sum('factWithExp'), totFNo = sum('factNoExp'), totP = sum('progTot'), totD = sum('diff'), totS = sum('sal');
+      const v = x => Number(x || 0);
       return `<div class="space-y-3">
         <div class="surface-card rounded-2xl border p-3 space-y-2 text-xs">
           <select onchange="shiftUi.ph=this.value;renderContent()" class="w-full rounded-xl border px-3 py-2 font-semibold">
@@ -1333,32 +1332,61 @@
             <button onclick="exportShiftsCsv()" class="btn-tap bg-emerald-600 text-white font-bold py-2 rounded-xl">Excel (.csv)</button>
             <button onclick="exportShiftsPdf()" class="btn-tap bg-sky-600 text-white font-bold py-2 rounded-xl">PDF / Печать</button>
           </div>
+          <div class="text-[11px] themed-muted pt-0.5">Смены сохраняются как есть. Расходы после смены списываются только из кассы, не меняя сумму фармацевта.</div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-          <div class="surface-card border rounded-xl p-2"><div class="themed-muted">Факт</div><b class="text-emerald-500">${fmt(totF,'TJS')}</b></div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+          <div class="surface-card border rounded-xl p-2"><div class="themed-muted">Факт (с расх.)</div><b class="text-emerald-500">${fmt(totF,'TJS')}</b></div>
+          <div class="surface-card border rounded-xl p-2"><div class="themed-muted">Факт (без расх.)</div><b>${fmt(totFNo,'TJS')}</b></div>
           <div class="surface-card border rounded-xl p-2"><div class="themed-muted">Прог.</div><b>${fmt(totP,'TJS')}</b></div>
           <div class="surface-card border rounded-xl p-2"><div class="themed-muted">Разница</div><b class="${Math.abs(totD)<0.01?'text-emerald-500':'text-rose-500'}">${fmt(totD,'TJS')}</b></div>
-          <div class="surface-card border rounded-xl p-2"><div class="themed-muted">ЗП</div><b class="text-indigo-500">${fmt(totS,'TJS')}</b></div>
+          <div class="surface-card border rounded-xl p-2 col-span-2 sm:col-span-1"><div class="themed-muted">ЗП</div><b class="text-indigo-500">${fmt(totS,'TJS')}</b></div>
         </div>
         <div class="surface-card rounded-2xl border p-3 overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead><tr class="border-b themed-muted"><th class="py-1.5 pr-2">Дата</th><th class="py-1.5 pr-2">Фармацевт</th><th class="py-1.5 px-1 text-right">Факт</th><th class="py-1.5 px-1 text-right">Разн.</th><th class="py-1.5 pl-1 text-right">ЗП</th></tr></thead>
-            <tbody class="divide-y divide-slate-100">${rows.length ? rows.map(r => `<tr><td class="py-1.5 pr-2">${esc(r.date)}</td><td class="py-1.5 pr-2 font-bold">${esc(r.pharmacist)}</td><td class="py-1.5 px-1 text-right">${fmt(r.factTot)}</td><td class="py-1.5 px-1 text-right ${Math.abs(r.diff)<0.01?'text-emerald-500':'text-rose-500'}">${fmt(r.diff)}</td><td class="py-1.5 pl-1 text-right text-indigo-500">${fmt(r.sal)}</td></tr>`).join('') : `<tr><td colspan="5" class="py-4 text-center themed-muted">${esc(tr('empty'))}</td></tr>`}</tbody>
+          <table class="w-full text-[11px] text-left whitespace-nowrap">
+            <thead><tr class="border-b themed-muted">
+              <th class="py-1.5 pr-2">Дата</th><th class="py-1.5 px-1.5">Филиал</th><th class="py-1.5 px-1.5">Фармацевт</th>
+              <th class="py-1.5 px-1.5 text-right">Нал (Ф)</th><th class="py-1.5 px-1.5 text-right">ДС (Ф)</th><th class="py-1.5 px-1.5 text-right">Алиф (Ф)</th><th class="py-1.5 px-1.5 text-right">Карты (Ф)</th>
+              <th class="py-1.5 px-1.5 text-right">Вне прогр.</th><th class="py-1.5 px-1.5 text-right">Погаш. долга</th><th class="py-1.5 px-1.5 text-right">Возвраты</th><th class="py-1.5 px-1.5 text-right">Др. расх.</th>
+              <th class="py-1.5 px-1.5 text-right">Итог с расх.</th><th class="py-1.5 px-1.5 text-right">Итог без расх.</th>
+              <th class="py-1.5 px-1.5 text-right">Нал (П)</th><th class="py-1.5 px-1.5 text-right">ДС (П)</th><th class="py-1.5 px-1.5 text-right">Алиф (П)</th><th class="py-1.5 px-1.5 text-right">Карты (П)</th><th class="py-1.5 px-1.5 text-right">Итог (П)</th>
+              <th class="py-1.5 px-1.5 text-right">Разница</th>
+              <th class="py-1.5 px-1.5 text-right">% прод.</th><th class="py-1.5 px-1.5 text-right">Бонус</th><th class="py-1.5 px-1.5 text-right">Штраф</th><th class="py-1.5 px-1.5 text-right">Итого ЗП</th>
+              <th class="py-1.5 px-1.5 text-right">USD</th><th class="py-1.5 px-1.5 text-right">Курс USD</th><th class="py-1.5 px-1.5 text-right">RUB</th><th class="py-1.5 pl-1.5 text-right">Курс RUB</th>
+            </tr></thead>
+            <tbody class="divide-y divide-slate-100">${rows.length ? rows.map(r => `<tr>
+              <td class="py-1.5 pr-2">${esc(r.date)}</td><td class="py-1.5 px-1.5">${esc(r.branch)}</td><td class="py-1.5 px-1.5 font-bold">${esc(r.pharmacist)}</td>
+              <td class="py-1.5 px-1.5 text-right">${fmt(v(r.factCash))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.factDC))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.factAlif))}</td><td class="py-1.5 px-1.5 text-right font-semibold">${fmt(v(r.factCard))}</td>
+              <td class="py-1.5 px-1.5 text-right">${fmt(v(r.offProg))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.debtRepay))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.retExp))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.othExp))}</td>
+              <td class="py-1.5 px-1.5 text-right font-bold text-emerald-500">${fmt(v(r.factWithExp))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.factNoExp))}</td>
+              <td class="py-1.5 px-1.5 text-right">${fmt(v(r.progCash))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.progDC))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.progAlif))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.progCard))}</td><td class="py-1.5 px-1.5 text-right font-semibold">${fmt(v(r.progTot))}</td>
+              <td class="py-1.5 px-1.5 text-right font-bold ${Math.abs(v(r.diff))<0.01?'text-emerald-500':'text-rose-500'}">${fmt(v(r.diff))}</td>
+              <td class="py-1.5 px-1.5 text-right">${fmt(v(r.pctSal))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.bonus))}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.penalty))}</td><td class="py-1.5 px-1.5 text-right font-bold text-indigo-500">${fmt(v(r.sal))}</td>
+              <td class="py-1.5 px-1.5 text-right">${fmt(v(r.fxUsd))}</td><td class="py-1.5 px-1.5 text-right">${v(r.fxUsdRate)||'—'}</td><td class="py-1.5 px-1.5 text-right">${fmt(v(r.fxRub))}</td><td class="py-1.5 pl-1.5 text-right">${v(r.fxRubRate)||'—'}</td>
+            </tr>`).join('') : `<tr><td colspan="27" class="py-4 text-center themed-muted">${esc(tr('empty'))}</td></tr>`}</tbody>
           </table>
         </div>
       </div>`;
     }
     function exportShiftsCsv() {
       const rows = getFilteredShifts();
-      const hdr = ['Дата','Филиал','Фармацевт','Наличные','Карта','Факт всего','Программа','Разница','Зарплата'];
-      const lines = [hdr.join(';'), ...rows.map(r => [r.date, r.branch, r.pharmacist, r.factCash, r.factCard, r.factTot, r.progTot, r.diff, r.sal].join(';'))];
+      const hdr = ['Дата','Филиал','Фармацевт','Наличные (Факт)','ДС (Факт)','Алиф (Факт)','Итого карты (Факт)','Продажа вне прогр.','Погашение долга','Возвраты','Другие расходы','Итог с расходами','Итог без расходов','Наличные (Прогр.)','ДС (Прогр.)','Алиф (Прогр.)','Итого карты (Прогр.)','Итог (Прогр.)','Разница','% с продажи','Бонус','Штраф','Итого ЗП','USD','Курс USD','RUB','Курс RUB'];
+      const lines = [hdr.join(';'), ...rows.map(r => [
+        r.date, r.branch, r.pharmacist,
+        r.factCash, r.factDC, r.factAlif, r.factCard,
+        r.offProg, r.debtRepay, r.retExp, r.othExp,
+        r.factWithExp, r.factNoExp,
+        r.progCash, r.progDC, r.progAlif, r.progCard, r.progTot,
+        r.diff, r.pctSal, r.bonus, r.penalty, r.sal,
+        r.fxUsd, r.fxUsdRate, r.fxRub, r.fxRubRate
+      ].map(x => String(x ?? '').replace(/;/g, ',')).join(';'))];
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'svodka_smen.csv'; a.click();
     }
     function exportShiftsPdf() {
       const rows = getFilteredShifts();
+      const v = x => Number(x || 0);
       const w = window.open('', '_blank');
-      w.document.write(`<html><head><meta charset="utf-8"><title>Сводка смен</title><style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:left}</style></head><body><h2>Аптека Нур — Сводка смен</h2><table><tr><th>Дата</th><th>Филиал</th><th>Фармацевт</th><th>Факт</th><th>Программа</th><th>Разница</th><th>ЗП</th></tr>${rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.branch)}</td><td>${esc(r.pharmacist)}</td><td>${fmt(r.factTot)}</td><td>${fmt(r.progTot)}</td><td>${fmt(r.diff)}</td><td>${fmt(r.sal)}</td></tr>`).join('')}</table><script>window.print()<\/script></body></html>`);
+      w.document.write(`<html><head><meta charset="utf-8"><title>Сводка смен</title><style>@page{size:landscape;margin:8mm}body{font-family:Arial,sans-serif;padding:10px}table{width:100%;border-collapse:collapse;font-size:9px}th,td{border:1px solid #999;padding:3px 4px;text-align:right;white-space:nowrap}th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}h2{margin:0 0 8px;font-size:15px}</style></head><body><h2>Аптека Нур — Полная сводка смен</h2><table><tr><th>Дата</th><th>Филиал</th><th>Фармацевт</th><th>Нал(Ф)</th><th>ДС(Ф)</th><th>Алиф(Ф)</th><th>Карты(Ф)</th><th>Вне прог.</th><th>Погаш.</th><th>Возвр.</th><th>Др.расх.</th><th>Итог с расх.</th><th>Итог без расх.</th><th>Нал(П)</th><th>ДС(П)</th><th>Алиф(П)</th><th>Карты(П)</th><th>Итог(П)</th><th>Разн.</th><th>% прод.</th><th>Бонус</th><th>Штраф</th><th>ЗП</th><th>USD</th><th>Курс USD</th><th>RUB</th><th>Курс RUB</th></tr>${rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.branch)}</td><td>${esc(r.pharmacist)}</td><td>${fmt(v(r.factCash))}</td><td>${fmt(v(r.factDC))}</td><td>${fmt(v(r.factAlif))}</td><td>${fmt(v(r.factCard))}</td><td>${fmt(v(r.offProg))}</td><td>${fmt(v(r.debtRepay))}</td><td>${fmt(v(r.retExp))}</td><td>${fmt(v(r.othExp))}</td><td><b>${fmt(v(r.factWithExp))}</b></td><td>${fmt(v(r.factNoExp))}</td><td>${fmt(v(r.progCash))}</td><td>${fmt(v(r.progDC))}</td><td>${fmt(v(r.progAlif))}</td><td>${fmt(v(r.progCard))}</td><td>${fmt(v(r.progTot))}</td><td><b>${fmt(v(r.diff))}</b></td><td>${fmt(v(r.pctSal))}</td><td>${fmt(v(r.bonus))}</td><td>${fmt(v(r.penalty))}</td><td><b>${fmt(v(r.sal))}</b></td><td>${fmt(v(r.fxUsd))}</td><td>${v(r.fxUsdRate)||''}</td><td>${fmt(v(r.fxRub))}</td><td>${v(r.fxRubRate)||''}</td></tr>`).join('')}</table><script>window.print()<\/script></body></html>`);
       w.document.close();
     }
 
@@ -2212,14 +2240,27 @@
     }
 
     // ================= ПЕРЕМЕЩЕНИЯ МЕЖДУ АПТЕКАМИ =================
+    function syncTransferBranches() {
+      const fromEl = document.getElementById('trfFrom');
+      const toEl = document.getElementById('trfTo');
+      if (!fromEl || !toEl) return;
+      const fromBr = fromEl.value;
+      const prevTo = toEl.value;
+      const allowed = BRANCHES.filter(b => b !== fromBr);
+      toEl.innerHTML = allowed.map(b => `<option value="${b}" ${b===prevTo?'selected':''}>${b}</option>`).join('');
+      if (!allowed.includes(prevTo) && allowed.length) toEl.value = allowed[0];
+    }
     function viewTransfers() {
       const list = state.transfers || [];
+      const myBr = (state.user.role === 'manager' && state.user.branch) ? state.user.branch : '';
+      const defFrom = myBr || BRANCHES[0];
+      const toOpts = BRANCHES.filter(b => b !== defFrom);
       return `<div class="space-y-4">
         <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-3">
           <h2 class="font-bold text-base text-sky-500">${esc(tr('trfTitle'))}</h2>
           <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <label>${esc(tr('trfFrom'))}<select id="trfFrom" class="w-full mt-1 rounded-xl border px-3 py-2.5 font-semibold">${BRANCHES.map(b=>`<option value="${b}">${b}</option>`).join('')}</select></label>
-            <label>${esc(tr('trfTo'))}<select id="trfTo" class="w-full mt-1 rounded-xl border px-3 py-2.5 font-semibold">${BRANCHES.map((b,i)=>`<option value="${b}" ${i===1?'selected':''}>${b}</option>`).join('')}</select></label>
+            <label>${esc(tr('trfFrom'))}<select id="trfFrom" onchange="syncTransferBranches()" ${myBr?'disabled':''} class="w-full mt-1 rounded-xl border px-3 py-2.5 font-semibold">${BRANCHES.map(b=>`<option value="${b}" ${b===defFrom?'selected':''}>${b}</option>`).join('')}</select></label>
+            <label>${esc(tr('trfTo'))}<select id="trfTo" class="w-full mt-1 rounded-xl border px-3 py-2.5 font-semibold">${toOpts.map(b=>`<option value="${b}">${b}</option>`).join('')}</select></label>
           </div>
           <input id="trfAmt" type="number" step="0.01" placeholder="${esc(tr('sumTjsPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-bold">
           <input id="trfCom" placeholder="${esc(tr('commentPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
@@ -2245,8 +2286,14 @@
         comment: (document.getElementById('trfCom').value || '').trim(),
         userName: state.user.name
       };
-      if (p.from === p.to || p.amount <= 0) return toast('Выберите разные аптеки и сумму', true);
-      try { await api('addTransfer', p); toast(tr('trfSaved')); await refresh(true, true); } catch (e) { toast(e.message, true); }
+      if (p.from === p.to) return toast('Нельзя сделать перемещение из аптеки в ту же самую аптеку', true);
+      if (p.amount <= 0) return toast('Укажите сумму больше 0', true);
+      try {
+        const res = await api('addTransfer', p);
+        if (res.transfer) state.transfers = [res.transfer, ...(state.transfers || [])];
+        save(); renderContent();
+        toast(tr('trfSaved'));
+      } catch (e) { toast(e.message, true); }
       });
     }
     async function sendDailyWaReport() {
