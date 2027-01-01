@@ -246,6 +246,62 @@
     const KEY = 'nur_clean_2027_v14';
     const DEV_KEY = 'nur_device_id';
     const BIO_KEY = 'nur_bio_v1';
+    const BIO_LAST_PW_KEY = 'nur_last_pw_ts';
+    const BIO_MAX_MS = 72 * 60 * 60 * 1000;
+    const SEEN_NEWS_KEY = 'nur_seen_news_id';
+    let _confirmFn = null;
+    function cleanTime(t) {
+      const s = String(t || '').trim();
+      const m = s.match(/(\d{1,2}:\d{2})/);
+      return m ? m[1] : '';
+    }
+    function isBioAllowed() {
+      if (!localStorage.getItem(BIO_KEY)) return false;
+      const ts = Number(localStorage.getItem(BIO_LAST_PW_KEY) || 0);
+      if (!ts) return false;
+      return (Date.now() - ts) < BIO_MAX_MS;
+    }
+    function confirmAction(title, message, onYes, yesLabel) {
+      _confirmFn = onYes;
+      modal(title || 'Подтверждение', `
+        <p class="text-xs leading-relaxed">${esc(message || 'Вы уверены, что хотите удалить эту запись?')}</p>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button onclick="closeModal()" class="btn-tap surface-soft border font-bold py-2.5 rounded-xl text-xs">Отмена</button>
+          <button onclick="runConfirmedAction()" class="btn-tap bg-rose-600 text-white font-bold py-2.5 rounded-xl text-xs">${esc(yesLabel || 'Да, удалить')}</button>
+        </div>
+      `);
+    }
+    function runConfirmedAction() {
+      const fn = _confirmFn;
+      _confirmFn = null;
+      closeModal();
+      if (typeof fn === 'function') fn();
+    }
+    function enablePushNotifications() {
+      if (!('Notification' in window)) return toast('Браузер не поддерживает системные уведомления', true);
+      if (Notification.permission === 'granted') return toast('Уведомления уже включены');
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') toast('Уведомления включены!');
+        else toast('Уведомления не разрешены в браузере', true);
+      }).catch(() => {});
+    }
+    function notifyNewAnnouncements(newsList) {
+      if (!newsList || !newsList.length) return;
+      const newest = newsList[0];
+      const prevId = localStorage.getItem(SEEN_NEWS_KEY);
+      if (prevId && newest.id && newest.id !== prevId) {
+        const title = (newest.important ? 'ВАЖНО: ' : 'Новое объявление: ') + (newest.title || 'Аптека Нур');
+        const body = newest.text || '';
+        toast(title);
+        try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) {}
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body, icon: 'icon-192.png' });
+          }
+        } catch (e) {}
+      }
+      if (newest.id) localStorage.setItem(SEEN_NEWS_KEY, newest.id);
+    }
     const SES_KEY = 'nur_session_active';
     const UI_KEY = 'nur_ui_v1';
     const LANG_KEY = 'nur_lang';
@@ -815,6 +871,12 @@
     async function verifyBiometric(auto = false) {
       const raw = localStorage.getItem(BIO_KEY);
       if (!raw) return toast(tr('bioNeedLogin'), true);
+      if (!isBioAllowed()) {
+        document.getElementById('bioOverlay').classList.add('hidden');
+        document.getElementById('bioOverlay').classList.remove('flex');
+        state.user = null; save(); render();
+        return toast('Прошло 72 часа — введите пароль для входа', true);
+      }
       const bio = JSON.parse(raw);
       try {
         const res = await navigator.credentials.get({
@@ -866,6 +928,7 @@
         const payload = loginMode === 'code' ? { login: lg, oneTimeCode: code, deviceId } : { login: lg, pin, deviceId };
         const res = await api('login', payload);
         state.user = res.user;
+        if (loginMode === 'pass') localStorage.setItem(BIO_LAST_PW_KEY, String(Date.now()));
         sessionStorage.setItem(SES_KEY, '1');
         state.tab = homeTabFor(state.user); save(); pushNavGuard(); render();
         // Подтягиваем свежие данные в фоне — вход мгновенный!
@@ -889,6 +952,7 @@
         state.transfers = d.transfers || [];
         if (d.phones) state.phones = d.phones;
         state.news = d.news || [];
+        notifyNewAnnouncements(state.news);
         state.salaryPct = d.salaryPct || 1.5;
         save(); renderContent();
         if (state.user.role === 'admin' && state.tab === 'admin') loadAdmin();
@@ -908,7 +972,7 @@
     function render() {
       applyLoginLabels();
       const quickBtn = document.getElementById('bioLoginQuick');
-      if (quickBtn) quickBtn.classList.toggle('hidden', !localStorage.getItem(BIO_KEY));
+      if (quickBtn) quickBtn.classList.toggle('hidden', !isBioAllowed());
 
       if (!state.user) {
         document.getElementById('loginBox').classList.remove('hidden');
@@ -1081,7 +1145,7 @@
                         : ''}
                     </div>
                     ${n.text ? `<div class="mt-1 whitespace-pre-line leading-relaxed opacity-90">${esc(n.text)}</div>` : ''}
-                    <div class="text-[10px] themed-muted mt-1.5">${esc(n.author || '')}${n.date ? ' • ' + esc(n.date) : ''}${n.time ? ' ' + esc(n.time) : ''}</div>
+                    <div class="text-[10px] themed-muted mt-1.5">${esc(n.author || '')}${n.date ? ' • ' + esc(n.date) : ''}${cleanTime(n.time) ? ' ' + esc(cleanTime(n.time)) : ''}</div>
                   </div>`).join('')
                 : `<div class="py-3 text-center themed-muted">${esc(tr('newsEmpty'))}</div>`}
             </div>
@@ -1174,11 +1238,14 @@
       });
     }
     async function removeNews(id) {
-      try {
-        await api('deleteNews', { role: state.user.role, id });
-        toast(tr('newsDeleted'));
-        await refresh(true, true);
-      } catch (e) { toast(e.message, true); }
+      confirmAction('Удалить объявление?', 'Запись будет удалена без возможности восстановления.', async () => {
+        try {
+          await api('deleteNews', { role: state.user.role, id });
+          state.news = (state.news || []).filter(x => x.id !== id);
+          save(); renderContent();
+          toast(tr('newsDeleted'));
+        } catch (e) { toast(e.message, true); }
+      });
     }
 
     // ================= 1. КАССЫ =================
@@ -1397,11 +1464,11 @@
         ui.opsSub = 'receipts';
         return `<div class="space-y-3"><div id="opsSubWrap"></div></div>`;
       }
+      if (ui.opsSub === 'manual') ui.opsSub = 'receipts';
       return `<div class="space-y-4">
-        <div class="grid grid-cols-3 gap-1.5 surface-card p-1.5 rounded-2xl border shadow-xs text-xs font-bold">
+        <div class="grid grid-cols-2 gap-1.5 surface-card p-1.5 rounded-2xl border shadow-xs text-xs font-bold">
           <button onclick="ui.opsSub='receipts';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='receipts'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subRc'))} (${rcCount})</button>
           <button onclick="ui.opsSub='summary';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='summary'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subSum'))}</button>
-          <button onclick="ui.opsSub='manual';saveUi();renderContent()" class="btn-tap py-2 rounded-xl ${ui.opsSub==='manual'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subManual'))}</button>
         </div>
         <div id="opsSubWrap"></div>
       </div>`;
@@ -2228,14 +2295,16 @@
       });
     }
     async function removeExpense(id) {
-      return runOnce('delExp_' + id, async () => {
-        try {
-          const res = await api('deleteExpense', { id });
-          state.expenses = (state.expenses || []).filter(x => x.id !== id);
-          if (res.balances) state.balances = res.balances;
-          save(); renderContent();
-          toast(tr('expDeleted'));
-        } catch (e) { toast(e.message, true); }
+      confirmAction('Удалить расход?', 'Расход будет удалён, а сумма вернётся в кассу/карту филиала.', () => {
+        runOnce('delExp_' + id, async () => {
+          try {
+            const res = await api('deleteExpense', { id });
+            state.expenses = (state.expenses || []).filter(x => x.id !== id);
+            if (res.balances) state.balances = res.balances;
+            save(); renderContent();
+            toast(tr('expDeleted'));
+          } catch (e) { toast(e.message, true); }
+        });
       });
     }
 
@@ -2250,8 +2319,33 @@
       toEl.innerHTML = allowed.map(b => `<option value="${b}" ${b===prevTo?'selected':''}>${b}</option>`).join('');
       if (!allowed.includes(prevTo) && allowed.length) toEl.value = allowed[0];
     }
+    const trfUi = { from: '', to: '', fromBr: '', toBr: '' };
+    function getFilteredTransfers() {
+      return (state.transfers || []).filter(t => {
+        if (trfUi.fromBr && t.from !== trfUi.fromBr) return false;
+        if (trfUi.toBr && t.to !== trfUi.toBr) return false;
+        if (trfUi.from && t.date < trfUi.from) return false;
+        if (trfUi.to && t.date > trfUi.to) return false;
+        return true;
+      });
+    }
+    function exportTransfersCsv() {
+      const rows = getFilteredTransfers();
+      const hdr = ['Дата','Время','Откуда','Куда','Сумма TJS','Комментарий','Кто'];
+      const lines = [hdr.join(';'), ...rows.map(t => [t.date, cleanTime(t.time), t.from, t.to, t.amount, t.comment || '', t.who || ''].map(x => String(x ?? '').replace(/;/g, ',')).join(';'))];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'svodka_peremesheniy.csv'; a.click();
+    }
+    function exportTransfersPdf() {
+      const rows = getFilteredTransfers();
+      const tot = rows.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const w = window.open('', '_blank');
+      w.document.write(`<html><head><meta charset="utf-8"><title>Сводка перемещений</title><style>body{font-family:Arial,sans-serif;padding:16px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #999;padding:5px;text-align:left}td.r,th.r{text-align:right}</style></head><body><h2>Аптека Нур — Сводка перемещений</h2><p>Операций: <b>${rows.length}</b> • Итого: <b>${fmt(tot,'TJS')}</b></p><table><tr><th>Дата</th><th>Время</th><th>Откуда</th><th>Куда</th><th class="r">Сумма TJS</th><th>Комментарий</th><th>Кто</th></tr>${rows.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(cleanTime(t.time))}</td><td>${esc(t.from)}</td><td>${esc(t.to)}</td><td class="r">${fmt(t.amount)}</td><td>${esc(t.comment||'')}</td><td>${esc(t.who||'')}</td></tr>`).join('')}</table><script>window.print()<\/script></body></html>`);
+      w.document.close();
+    }
     function viewTransfers() {
-      const list = state.transfers || [];
+      const list = getFilteredTransfers();
+      const tot = list.reduce((s, x) => s + Number(x.amount || 0), 0);
       const myBr = (state.user.role === 'manager' && state.user.branch) ? state.user.branch : '';
       const defFrom = myBr || BRANCHES[0];
       const toOpts = BRANCHES.filter(b => b !== defFrom);
@@ -2267,11 +2361,27 @@
           <button onclick="saveTransfer()" class="btn-tap w-full bg-sky-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('trfSaveBtn'))}</button>
           <button onclick="sendDailyWaReport()" class="btn-tap w-full bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">${esc(tr('dailyWaBtn'))} (+992981038959)</button>
         </div>
-        <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
-          <h3 class="font-bold text-sm">${esc(tr('historyTitle'))}</h3>
-          <div class="divide-y divide-slate-100 text-xs">${list.length ? list.map(t => `
+        <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2.5 text-xs">
+          <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Сводка перемещений</h3><button onclick="trfUi.from='';trfUi.to='';trfUi.fromBr='';trfUi.toBr='';renderContent()" class="text-sky-500 font-bold underline">Сброс</button></div>
+          <div class="grid grid-cols-2 gap-2">
+            <select onchange="trfUi.fromBr=this.value;renderContent()" class="rounded-lg border px-2 py-1.5 font-semibold"><option value="">Откуда: все</option>${BRANCHES.map(b=>`<option value="${b}" ${trfUi.fromBr===b?'selected':''}>${b}</option>`).join('')}</select>
+            <select onchange="trfUi.toBr=this.value;renderContent()" class="rounded-lg border px-2 py-1.5 font-semibold"><option value="">Куда: все</option>${BRANCHES.map(b=>`<option value="${b}" ${trfUi.toBr===b?'selected':''}>${b}</option>`).join('')}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateFrom'))}</span><input type="date" value="${esc(trfUi.from)}" onchange="trfUi.from=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
+            <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateTo'))}</span><input type="date" value="${esc(trfUi.to)}" onchange="trfUi.to=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="surface-soft border rounded-xl p-2"><div class="themed-muted">Операций</div><b>${list.length}</b></div>
+            <div class="surface-soft border rounded-xl p-2"><div class="themed-muted">Сумма</div><b class="text-sky-500">${fmt(tot,'TJS')}</b></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportTransfersCsv()" class="btn-tap bg-emerald-600 text-white font-bold py-2 rounded-xl">Excel (.csv)</button>
+            <button onclick="exportTransfersPdf()" class="btn-tap bg-sky-600 text-white font-bold py-2 rounded-xl">PDF / Печать</button>
+          </div>
+          <div class="divide-y divide-slate-100 pt-1">${list.length ? list.map(t => `
             <div class="py-2 flex items-center justify-between gap-2">
-              <div class="min-w-0 flex-1"><b>${esc(t.from)} → ${esc(t.to)}</b><div class="themed-muted truncate">${esc(t.date)} ${esc(t.time)}${t.comment?' • '+esc(t.comment):''}</div></div>
+              <div class="min-w-0 flex-1"><b>${esc(t.from)} → ${esc(t.to)}</b><div class="themed-muted truncate">${esc(t.date)} ${esc(cleanTime(t.time))}${t.comment?' • '+esc(t.comment):''}</div></div>
               <b class="text-sky-500 shrink-0">${fmt(t.amount,'TJS')}</b>
             </div>`).join('') : `<div class="py-3 text-center themed-muted">${esc(tr('empty'))}</div>`}</div>
         </div>
@@ -2364,7 +2474,7 @@
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
     if (state.user && sessionStorage.getItem(SES_KEY) === '1') {
       pushNavGuard();
-    } else if (state.user && localStorage.getItem(BIO_KEY)) {
+    } else if (state.user && isBioAllowed()) {
       const ov = document.getElementById('bioOverlay');
       document.getElementById('bioUserLbl').textContent = state.user.name + ' (' + state.user.login + ')';
       ov.classList.remove('hidden'); ov.classList.add('flex');
@@ -2374,6 +2484,7 @@
       pushNavGuard();
     }
     render();
+    setInterval(() => { if (navigator.onLine && state.user && !document.hidden) refresh(false, true); }, 60000);
   </script>
 </body>
 </html>
