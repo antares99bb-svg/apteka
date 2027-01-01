@@ -68,6 +68,62 @@
       --accent: #f59e0b;
       --login-bg: linear-gradient(135deg, #1f1024 0%, #581c4f 55%, #b45309 120%);
     }
+    [data-theme="ocean"] {
+      --bg-page: #041c2c;
+      --bg-app: #06283d;
+      --bg-card: #0a3652;
+      --bg-soft: #06283d;
+      --border: #136385;
+      --text: #ecfeff;
+      --text-muted: #67e8f9;
+      --hdr-bg: linear-gradient(90deg, #0369a1 0%, #0891b2 100%);
+      --hdr-text: #ffffff;
+      --nav-bg: #052033;
+      --accent: #06b6d4;
+      --login-bg: linear-gradient(135deg, #041c2c 0%, #0369a1 55%, #06b6d4 120%);
+    }
+    [data-theme="royal"] {
+      --bg-page: #130b2c;
+      --bg-app: #1b1040;
+      --bg-card: #281759;
+      --bg-soft: #1b1040;
+      --border: #4c2fa3;
+      --text: #f5f3ff;
+      --text-muted: #c4b5fd;
+      --hdr-bg: linear-gradient(90deg, #4338ca 0%, #7c3aed 100%);
+      --hdr-text: #ffffff;
+      --nav-bg: #160c33;
+      --accent: #8b5cf6;
+      --login-bg: linear-gradient(135deg, #130b2c 0%, #4338ca 55%, #9333ea 120%);
+    }
+    [data-theme="sakura"] {
+      --bg-page: #2b0f22;
+      --bg-app: #3b142f;
+      --bg-card: #4d1b3d;
+      --bg-soft: #3b142f;
+      --border: #832f67;
+      --text: #fff1f2;
+      --text-muted: #fda4af;
+      --hdr-bg: linear-gradient(90deg, #be185d 0%, #e11d48 100%);
+      --hdr-text: #ffffff;
+      --nav-bg: #311026;
+      --accent: #f43f5e;
+      --login-bg: linear-gradient(135deg, #2b0f22 0%, #be185d 55%, #fb7185 120%);
+    }
+    [data-theme="gold"] {
+      --bg-page: #14110b;
+      --bg-app: #1e1910;
+      --bg-card: #2b2315;
+      --bg-soft: #1e1910;
+      --border: #6b5324;
+      --text: #fefce8;
+      --text-muted: #fcd34d;
+      --hdr-bg: linear-gradient(90deg, #78350f 0%, #b45309 100%);
+      --hdr-text: #fef3c7;
+      --nav-bg: #18140d;
+      --accent: #f59e0b;
+      --login-bg: linear-gradient(135deg, #14110b 0%, #78350f 55%, #d97706 120%);
+    }
 
     * { -webkit-tap-highlight-color: transparent; }
     body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg-page); color: var(--text); transition: background .25s, color .25s; }
@@ -79,19 +135,13 @@
     .surface-soft { background: var(--bg-soft) !important; border-color: var(--border) !important; color: var(--text) !important; }
     .themed-input { background: var(--bg-card) !important; border-color: var(--border) !important; color: var(--text) !important; }
     .themed-muted { color: var(--text-muted) !important; }
-    [data-theme="dark"] .text-slate-900, [data-theme="emerald"] .text-slate-900, [data-theme="sunset"] .text-slate-900 { color: var(--text) !important; }
-    [data-theme="dark"] .text-slate-500, [data-theme="emerald"] .text-slate-500, [data-theme="sunset"] .text-slate-500 { color: var(--text-muted) !important; }
-    [data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-    [data-theme="emerald"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-    [data-theme="sunset"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
-    [data-theme="dark"] .bg-white, [data-theme="emerald"] .bg-white, [data-theme="sunset"] .bg-white { background: var(--bg-card); }
-    [data-theme="dark"] .border-slate-200, [data-theme="emerald"] .border-slate-200, [data-theme="sunset"] .border-slate-200 { border-color: var(--border); }
-    [data-theme="dark"] .bg-slate-50, [data-theme="emerald"] .bg-slate-50, [data-theme="sunset"] .bg-slate-50 { background: var(--bg-soft); }
-    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea,
-    [data-theme="emerald"] input, [data-theme="emerald"] select, [data-theme="emerald"] textarea,
-    [data-theme="sunset"] input, [data-theme="sunset"] select, [data-theme="sunset"] textarea {
-      background: var(--bg-soft) !important; color: var(--text) !important; border-color: var(--border) !important;
-    }
+[data-theme="dark"] .text-slate-900, [data-theme="emerald"] .text-slate-900, [data-theme="sunset"] .text-slate-900, [data-theme="ocean"] .text-slate-900, [data-theme="royal"] .text-slate-900, [data-theme="sakura"] .text-slate-900, [data-theme="gold"] .text-slate-900 { color: var(--text) !important; }
+[data-theme="dark"] .text-slate-500, [data-theme="emerald"] .text-slate-500, [data-theme="sunset"] .text-slate-500, [data-theme="ocean"] .text-slate-500, [data-theme="royal"] .text-slate-500, [data-theme="sakura"] .text-slate-500, [data-theme="gold"] .text-slate-500 { color: var(--text-muted) !important; }
+[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]), [data-theme="emerald"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]), [data-theme="sunset"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]), [data-theme="ocean"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]), [data-theme="royal"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]), [data-theme="sakura"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]), [data-theme="gold"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+[data-theme="dark"] .bg-white, [data-theme="emerald"] .bg-white, [data-theme="sunset"] .bg-white, [data-theme="ocean"] .bg-white, [data-theme="royal"] .bg-white, [data-theme="sakura"] .bg-white, [data-theme="gold"] .bg-white { background: var(--bg-card); }
+[data-theme="dark"] .border-slate-200, [data-theme="emerald"] .border-slate-200, [data-theme="sunset"] .border-slate-200, [data-theme="ocean"] .border-slate-200, [data-theme="royal"] .border-slate-200, [data-theme="sakura"] .border-slate-200, [data-theme="gold"] .border-slate-200 { border-color: var(--border); }
+[data-theme="dark"] .bg-slate-50, [data-theme="emerald"] .bg-slate-50, [data-theme="sunset"] .bg-slate-50, [data-theme="ocean"] .bg-slate-50, [data-theme="royal"] .bg-slate-50, [data-theme="sakura"] .bg-slate-50, [data-theme="gold"] .bg-slate-50 { background: var(--bg-soft); }
+[data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea, [data-theme="emerald"] input, [data-theme="emerald"] select, [data-theme="emerald"] textarea, [data-theme="sunset"] input, [data-theme="sunset"] select, [data-theme="sunset"] textarea, [data-theme="ocean"] input, [data-theme="ocean"] select, [data-theme="ocean"] textarea, [data-theme="royal"] input, [data-theme="royal"] select, [data-theme="royal"] textarea, [data-theme="sakura"] input, [data-theme="sakura"] select, [data-theme="sakura"] textarea, [data-theme="gold"] input, [data-theme="gold"] select, [data-theme="gold"] textarea { background: var(--bg-soft) !important; color: var(--text) !important; border-color: var(--border) !important; }
 
     input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(16,185,129,.22); border-color: #059669; }
     .btn-tap:active { transform: scale(.97); }
@@ -601,7 +651,11 @@
         { id: 'light',   label: tr('themeLight'),   bg: 'from-sky-100 to-emerald-100 text-slate-900' },
         { id: 'dark',    label: tr('themeDark'),    bg: 'from-slate-800 to-slate-950 text-white' },
         { id: 'emerald', label: tr('themeEmerald'), bg: 'from-emerald-900 to-teal-950 text-emerald-100' },
-        { id: 'sunset',  label: tr('themeSunset'),  bg: 'from-purple-900 via-rose-800 to-amber-600 text-amber-50' }
+        { id: 'sunset',  label: tr('themeSunset'),  bg: 'from-purple-900 via-rose-800 to-amber-600 text-amber-50' },
+        { id: 'ocean',   label: lang==='tg'?'Уқёнус':'Океан',   bg: 'from-sky-700 via-cyan-600 to-teal-900 text-cyan-50' },
+        { id: 'royal',   label: lang==='tg'?'Арғувон':'Пурпур', bg: 'from-indigo-700 via-violet-700 to-purple-950 text-violet-50' },
+        { id: 'sakura',  label: 'Сакура',                       bg: 'from-pink-600 via-rose-700 to-fuchsia-950 text-rose-50' },
+        { id: 'gold',    label: lang==='tg'?'Тило':'Золото',    bg: 'from-amber-600 via-yellow-800 to-stone-950 text-amber-100' }
       ];
       modal(tr('themeTitle'), `
         <div class="grid grid-cols-2 gap-3">
@@ -2212,20 +2266,100 @@
       'Пакет', 'Зарплата сотрудников', 'Срок (лекарства)', 'Средства чистоты',
       'Штрафы', 'Другие расходы'
     ];
-    function viewExpenses() {
-      const defBr = state.user.branch || 'Мехкалон';
-      const all = state.expenses || [];
-      const list = all.filter(e => {
+    function todayDushanbeStr() {
+      const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dushanbe', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      return p;
+    }
+    function getFilteredExpenses() {
+      return (state.expenses || []).filter(e => {
+        if (expUi.branch && e.branch !== expUi.branch) return false;
         if (expUi.cat && e.category !== expUi.cat) return false;
         if (expUi.method && e.method !== expUi.method) return false;
         if (expUi.from && e.date < expUi.from) return false;
         if (expUi.to && e.date > expUi.to) return false;
         return true;
       });
+    }
+    function exportExpensesCsv() {
+      const rows = getFilteredExpenses();
+      const hdr = ['Дата','Время','Филиал','Категория','Способ оплаты','Сумма TJS','Комментарий','Кто'];
+      const lines = [hdr.join(';'), ...rows.map(e => [e.date, cleanTime(e.time), e.branch, e.category, e.method, e.amount, e.comment || '', e.who || ''].map(x => String(x ?? '').replace(/;/g, ',')).join(';'))];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'svodka_rashodov.csv'; a.click();
+    }
+    function exportExpensesPdf() {
+      const rows = getFilteredExpenses();
+      const tot = rows.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totCash = rows.filter(x => !String(x.method||'').toLowerCase().includes('безнал')).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totCard = tot - totCash;
+      const w = window.open('', '_blank');
+      w.document.write(`<html><head><meta charset="utf-8"><title>Сводка расходов</title><style>body{font-family:Arial,sans-serif;padding:16px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #999;padding:5px;text-align:left}td.r,th.r{text-align:right}</style></head><body><h2>Аптека Нур — Сводка расходов</h2><p>Операций: <b>${rows.length}</b> • Всего: <b>${fmt(tot,'TJS')}</b> • Нал: <b>${fmt(totCash,'TJS')}</b> • Безнал: <b>${fmt(totCard,'TJS')}</b></p><table><tr><th>Дата</th><th>Время</th><th>Филиал</th><th>Категория</th><th>Оплата</th><th class="r">Сумма TJS</th><th>Комментарий</th><th>Кто</th></tr>${rows.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(cleanTime(e.time))}</td><td>${esc(e.branch)}</td><td>${esc(e.category)}</td><td>${esc(e.method)}</td><td class="r">${fmt(e.amount)}</td><td>${esc(e.comment||'')}</td><td>${esc(e.who||'')}</td></tr>`).join('')}</table><script>window.print()<\/script></body></html>`);
+      w.document.close();
+    }
+    function viewExpenses() {
+      if (!expUi.sub) expUi.sub = 'add';
+      const defBr = state.user.branch || 'Мехкалон';
+      const all = state.expenses || [];
+      const today = todayDushanbeStr();
+      const todayList = all.filter(e => e.date === today);
+      const todayTot = todayList.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const list = getFilteredExpenses();
       const tot = list.reduce((s, x) => s + Number(x.amount || 0), 0);
       const totCash = list.filter(x => !String(x.method||'').toLowerCase().includes('безнал')).reduce((s, x) => s + Number(x.amount || 0), 0);
       const totCard = tot - totCash;
+
+      const tabs = `<div class="grid grid-cols-2 gap-1.5 surface-card p-1.5 rounded-2xl border shadow-xs text-xs font-bold">
+        <button onclick="expUi.sub='add';renderContent()" class="btn-tap py-2 rounded-xl ${expUi.sub==='add'?'bg-rose-600 text-white':'themed-muted'}">${esc(tr('expTitle'))} (24ч)</button>
+        <button onclick="expUi.sub='summary';renderContent()" class="btn-tap py-2 rounded-xl ${expUi.sub==='summary'?'bg-rose-600 text-white':'themed-muted'}">${esc(tr('subSum'))} (${all.length})</button>
+      </div>`;
+
+      if (expUi.sub === 'summary') {
+        return `<div class="space-y-4">
+          ${tabs}
+          <div class="surface-card rounded-2xl border p-3.5 shadow-xs space-y-2.5 text-xs">
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-rose-500">Сводка расходов</h3><button onclick="expUi={sub:'summary',cat:'',method:'',branch:'',from:'',to:''};renderContent()" class="text-xs font-bold text-emerald-500 underline">${esc(tr('reset'))}</button></div>
+            ${!state.user.branch ? `<select onchange="expUi.branch=this.value;renderContent()" class="w-full rounded-xl border px-2.5 py-2 font-semibold"><option value="">Все филиалы</option>${BRANCHES.map(b=>`<option value="${b}" ${expUi.branch===b?'selected':''}>${b}</option>`).join('')}</select>` : ''}
+            <div class="grid grid-cols-2 gap-2">
+              <select onchange="expUi.cat=this.value;renderContent()" class="rounded-xl border px-2.5 py-2 font-semibold">
+                <option value="">Все категории</option>
+                ${EXP_CATS.map(c=>`<option value="${esc(c)}" ${expUi.cat===c?'selected':''}>${esc(c)}</option>`).join('')}
+              </select>
+              <select onchange="expUi.method=this.value;renderContent()" class="rounded-xl border px-2.5 py-2 font-semibold">
+                <option value="">Все способы</option>
+                <option value="Наличные" ${expUi.method==='Наличные'?'selected':''}>${esc(tr('expMethodCash'))}</option>
+                <option value="Безнал" ${expUi.method==='Безнал'?'selected':''}>${esc(tr('expMethodCard'))}</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateFrom'))}</span><input type="date" value="${esc(expUi.from)}" onchange="expUi.from=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
+              <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateTo'))}</span><input type="date" value="${esc(expUi.to)}" onchange="expUi.to=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
+              <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Записей</div><b>${list.length}</b></div>
+              <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Всего</div><b class="text-rose-500">${fmt(tot)}</b></div>
+              <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Нал</div><b>${fmt(totCash)}</b></div>
+              <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Безнал</div><b>${fmt(totCard)}</b></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="exportExpensesCsv()" class="btn-tap bg-emerald-600 text-white font-bold py-2 rounded-xl">Excel (.csv)</button>
+              <button onclick="exportExpensesPdf()" class="btn-tap bg-sky-600 text-white font-bold py-2 rounded-xl">PDF / Печать</button>
+            </div>
+          </div>
+          <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
+            <h3 class="font-bold text-sm">Записи (${list.length})</h3>
+            <div class="divide-y divide-slate-100 text-xs">${list.length ? list.map(e => `
+              <div class="py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1"><b>${esc(e.category)}</b> <span class="px-1.5 py-0.5 rounded bg-slate-500/15 text-[10px]">${esc(e.method)}</span>
+                <div class="themed-muted truncate">${esc(e.date)} ${esc(cleanTime(e.time))} • ${esc(e.branch)}${e.comment?' • '+esc(e.comment):''}</div></div>
+                <div class="text-right shrink-0"><b class="text-rose-500">${fmt(e.amount,'TJS')}</b>
+                <button onclick="removeExpense('${esc(e.id)}')" class="block text-[10px] themed-muted hover:text-rose-500 ml-auto">${esc(tr('delBtn'))}</button></div>
+              </div>`).join('') : `<div class="py-3 text-center themed-muted">${esc(tr('empty'))}</div>`}</div>
+          </div>
+        </div>`;
+      }
+
       return `<div class="space-y-4">
+        ${tabs}
         <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-3">
           <h2 class="font-bold text-base text-rose-500">${esc(tr('expTitle'))}</h2>
           <div class="grid grid-cols-2 gap-2.5 text-xs">
@@ -2236,40 +2370,18 @@
           <input id="expAmt" type="number" step="0.01" placeholder="${esc(tr('sumTjsPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-bold">
           <input id="expCom" placeholder="${esc(tr('commentPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
           <button onclick="saveExpense()" class="btn-tap w-full bg-rose-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('expAddBtn'))}</button>
-        </div>
-
-        <div class="surface-card rounded-2xl border p-3.5 shadow-xs space-y-2.5 text-xs">
-          <div class="grid grid-cols-2 gap-2">
-            <select onchange="expUi.cat=this.value;renderContent()" class="rounded-xl border px-2.5 py-2 font-semibold">
-              <option value="">Все категории</option>
-              ${EXP_CATS.map(c=>`<option value="${esc(c)}" ${expUi.cat===c?'selected':''}>${esc(c)}</option>`).join('')}
-            </select>
-            <select onchange="expUi.method=this.value;renderContent()" class="rounded-xl border px-2.5 py-2 font-semibold">
-              <option value="">Все способы</option>
-              <option value="Наличные" ${expUi.method==='Наличные'?'selected':''}>${esc(tr('expMethodCash'))}</option>
-              <option value="Безнал" ${expUi.method==='Безнал'?'selected':''}>${esc(tr('expMethodCard'))}</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateFrom'))}</span><input type="date" value="${esc(expUi.from)}" onchange="expUi.from=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
-            <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateTo'))}</span><input type="date" value="${esc(expUi.to)}" onchange="expUi.to=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
-          </div>
-          <div class="grid grid-cols-3 gap-2 text-center pt-1">
-            <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Всего</div><b class="text-rose-500">${fmt(tot,'TJS')}</b></div>
-            <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Нал</div><b>${fmt(totCash,'TJS')}</b></div>
-            <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Безнал</div><b>${fmt(totCard,'TJS')}</b></div>
-          </div>
+          <div class="text-[11px] themed-muted text-center">Списывается только из кассы/карты филиала — сохранённые смены не меняются.</div>
         </div>
 
         <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
-          <div class="flex justify-between items-center"><h3 class="font-bold text-sm">${esc(tr('historyTitle'))} (${list.length})</h3><button onclick="expUi={cat:'',method:'',from:'',to:''};renderContent()" class="text-xs font-bold text-emerald-500 underline">${esc(tr('reset'))}</button></div>
-          <div class="divide-y divide-slate-100 text-xs">${list.length ? list.map(e => `
+          <div class="flex justify-between items-center"><h3 class="font-bold text-sm">Сегодня (${esc(today)}) • ${todayList.length}</h3><b class="text-rose-500 text-xs">${fmt(todayTot,'TJS')}</b></div>
+          <div class="divide-y divide-slate-100 text-xs">${todayList.length ? todayList.map(e => `
             <div class="py-2 flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1"><b>${esc(e.category)}</b> <span class="px-1.5 py-0.5 rounded bg-slate-500/15 text-[10px]">${esc(e.method)}</span>
-              <div class="themed-muted truncate">${esc(e.date)} • ${esc(e.branch)}${e.comment?' • '+esc(e.comment):''}</div></div>
+              <div class="themed-muted truncate">${esc(cleanTime(e.time))} • ${esc(e.branch)}${e.comment?' • '+esc(e.comment):''}</div></div>
               <div class="text-right shrink-0"><b class="text-rose-500">${fmt(e.amount,'TJS')}</b>
               <button onclick="removeExpense('${esc(e.id)}')" class="block text-[10px] themed-muted hover:text-rose-500 ml-auto">${esc(tr('delBtn'))}</button></div>
-            </div>`).join('') : `<div class="py-3 text-center themed-muted">${esc(tr('empty'))}</div>`}</div>
+            </div>`).join('') : `<div class="py-3 text-center themed-muted">За сегодня расходов нет</div>`}</div>
         </div>
       </div>`;
     }
@@ -2471,7 +2583,23 @@
     document.getElementById('lgPin').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
     document.getElementById('lgCode').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+    let _lastBgSync = Date.now();
+    let _swReg = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').then(r => { _swReg = r; }).catch(() => {});
+    }
+    function bgAutoUpdate() {
+      if (!navigator.onLine) return;
+      const now = Date.now();
+      if (now - _lastBgSync < 15000) return;
+      _lastBgSync = now;
+      try { if (_swReg) _swReg.update().catch(() => {}); } catch (e) {}
+      if (state.user) refresh(false, true);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) bgAutoUpdate(); });
+    window.addEventListener('focus', bgAutoUpdate);
+    window.addEventListener('pageshow', bgAutoUpdate);
+    window.addEventListener('online', bgAutoUpdate);
     if (state.user && sessionStorage.getItem(SES_KEY) === '1') {
       pushNavGuard();
     } else if (state.user && isBioAllowed()) {
