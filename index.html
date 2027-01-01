@@ -654,6 +654,14 @@
     })();
     const saveUi = () => { try { sessionStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} };
     let manualPhoto = '', editBarterPhoto = '', pendingBarterEdit = null;
+    const _locks = new Set();
+    async function runOnce(key, fn) {
+      if (_locks.has(key)) return;
+      _locks.add(key);
+      try { return await fn(); } finally { _locks.delete(key); }
+    }
+    let expUi = { cat: '', method: '', from: '', to: '' };
+    let shiftUi = { sub: 'form', ph: '', from: '', to: '', rows: [] };
 
     async function api(action, payload = {}) {
       const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, payload }) });
@@ -1148,16 +1156,22 @@
       `);
     }
     async function submitNews() {
-      const title = (document.getElementById('nwTitle').value || '').trim();
-      const text = (document.getElementById('nwText').value || '').trim();
-      const important = document.getElementById('nwImp').checked;
-      if (!title && !text) return toast(tr('newsNeedText'), true);
-      try {
-        await api('addNews', { role: state.user.role, author: state.user.name, title, text, important });
-        closeModal();
-        toast(tr('newsSaved'));
-        await refresh(true, true);
-      } catch (e) { toast(e.message, true); }
+      return runOnce('news', async () => {
+        const title = (document.getElementById('nwTitle').value || '').trim();
+        const text = (document.getElementById('nwText').value || '').trim();
+        const important = document.getElementById('nwImp').checked;
+        if (!title && !text) return toast(tr('newsNeedText'), true);
+        try {
+          const res = await api('addNews', { role: state.user.role, author: state.user.name, title, text, important });
+          if (res.item && !res.duplicate) {
+            state.news = [res.item, ...(state.news || [])];
+            save();
+          }
+          closeModal();
+          toast(tr('newsSaved'));
+          renderContent();
+        } catch (e) { toast(e.message, true); }
+      });
     }
     async function removeNews(id) {
       try {
@@ -1201,6 +1215,14 @@
 
     // ================= 2. СМЕНА =================
     function viewShift() {
+      const tabs = `<div class="grid grid-cols-2 gap-1.5 surface-card p-1.5 rounded-2xl border shadow-xs text-xs font-bold mb-3">
+        <button onclick="shiftUi.sub='form';renderContent()" class="btn-tap py-2 rounded-xl ${shiftUi.sub==='form'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('closeShift'))}</button>
+        <button onclick="shiftUi.sub='sum';loadShiftsSummary()" class="btn-tap py-2 rounded-xl ${shiftUi.sub==='sum'?'bg-emerald-600 text-white':'themed-muted'}">${esc(tr('subSum'))} (Excel / PDF)</button>
+      </div>`;
+      if (shiftUi.sub === 'sum') return tabs + viewShiftsSummary();
+      return tabs + viewShiftForm();
+    }
+    function viewShiftForm() {
       const defBr = state.user.branch || 'Мехкалон';
       return `<div class="surface-card rounded-2xl border p-4 shadow-xs space-y-4">
         <div><h2 class="font-bold text-base">${esc(tr('closeShift'))} (A:V)</h2><p class="text-xs themed-muted">${esc(tr('salesPct'))}: <b>${state.salaryPct}%</b></p></div>
@@ -1263,13 +1285,81 @@
         <div><span class="themed-muted">${esc(tr('salShort'))} (${state.salaryPct}%)</span><div class="font-bold text-sm text-indigo-500">${fmt(sal, 'TJS')}</div></div>`;
     }
     async function saveShift() {
-      const br = document.getElementById('sBranch').value, ph = (document.getElementById('sPh').value || '').trim(), date = document.getElementById('sDate').value;
-      if (!ph) return toast(tr('needPhName'), true);
+      return runOnce('shift', async () => {
+        const br = document.getElementById('sBranch').value, ph = (document.getElementById('sPh').value || '').trim(), date = document.getElementById('sDate').value;
+        if (!ph) return toast(tr('needPhName'), true);
+        try {
+          const res = await api('saveShift', { date, branch: br, pharmacist: ph, factCash: g('fCash'), factDC: g('fDC'), factAlif: g('fAlif'), offProg: g('fOff'), debtRepay: g('fDebt'), retExp: g('fRet'), othExp: g('fOth'), progCash: g('pCash'), progDC: g('pDC'), progAlif: g('pAlif'), bonus: g('sBonus'), penalty: g('sPen'), fxUsd: g('fxUsd'), fxUsdRate: g('fxUsdRate'), fxRub: g('fxRub'), fxRubRate: g('fxRubRate') });
+          state.balances = res.balances; save();
+          modal(tr('shiftSavedTitle'), `<p class="text-xs bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3">${esc(tr('fact'))}: <b>${fmt(res.factTot,'TJS')}</b> • ${esc(tr('program'))}: <b>${fmt(res.progTot,'TJS')}</b> • ${esc(tr('diff'))}: <b>${fmt(res.diff,'TJS')}</b> • ${esc(tr('salShort'))}: <b>${fmt(res.sal,'TJS')}</b></p>${res.waText ? `<pre class="surface-soft p-2.5 rounded-xl text-[11px] whitespace-pre-wrap">${esc(res.waText)}</pre><a href="https://wa.me/${res.waPhone}?text=${encodeURIComponent(res.waText)}" target="_blank" class="block text-center bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">WhatsApp</a>` : ''}`);
+        } catch (e) { toast(e.message, true); }
+      });
+    }
+
+    async function loadShiftsSummary() {
+      shiftUi.sub = 'sum'; renderContent();
       try {
-        const res = await api('saveShift', { date, branch: br, pharmacist: ph, factCash: g('fCash'), factDC: g('fDC'), factAlif: g('fAlif'), offProg: g('fOff'), debtRepay: g('fDebt'), retExp: g('fRet'), othExp: g('fOth'), progCash: g('pCash'), progDC: g('pDC'), progAlif: g('pAlif'), bonus: g('sBonus'), penalty: g('sPen'), fxUsd: g('fxUsd'), fxUsdRate: g('fxUsdRate'), fxRub: g('fxRub'), fxRubRate: g('fxRubRate') });
-        state.balances = res.balances; save();
-        modal(tr('shiftSavedTitle'), `<p class="text-xs bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3">${esc(tr('fact'))}: <b>${fmt(res.factTot,'TJS')}</b> • ${esc(tr('program'))}: <b>${fmt(res.progTot,'TJS')}</b> • ${esc(tr('diff'))}: <b>${fmt(res.diff,'TJS')}</b> • ${esc(tr('salShort'))}: <b>${fmt(res.sal,'TJS')}</b></p>${res.waText ? `<pre class="surface-soft p-2.5 rounded-xl text-[11px] whitespace-pre-wrap">${esc(res.waText)}</pre><a href="https://wa.me/${res.waPhone}?text=${encodeURIComponent(res.waText)}" target="_blank" class="block text-center bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">WhatsApp</a>` : ''}`);
+        const res = await api('getShiftsSummary', { role: state.user.role, branch: state.user.branch || '' });
+        shiftUi.rows = res.rows || [];
+        renderContent();
       } catch (e) { toast(e.message, true); }
+    }
+    function getFilteredShifts() {
+      return (shiftUi.rows || []).filter(r => {
+        if (shiftUi.ph && r.pharmacist !== shiftUi.ph) return false;
+        if (shiftUi.from && r.date < shiftUi.from) return false;
+        if (shiftUi.to && r.date > shiftUi.to) return false;
+        return true;
+      });
+    }
+    function viewShiftsSummary() {
+      const phs = [...new Set((shiftUi.rows || []).map(r => r.pharmacist).filter(Boolean))].sort();
+      const rows = getFilteredShifts();
+      const totF = rows.reduce((s, x) => s + x.factTot, 0);
+      const totP = rows.reduce((s, x) => s + x.progTot, 0);
+      const totD = rows.reduce((s, x) => s + x.diff, 0);
+      const totS = rows.reduce((s, x) => s + x.sal, 0);
+      return `<div class="space-y-3">
+        <div class="surface-card rounded-2xl border p-3 space-y-2 text-xs">
+          <select onchange="shiftUi.ph=this.value;renderContent()" class="w-full rounded-xl border px-3 py-2 font-semibold">
+            <option value="">Все фармацевты</option>
+            ${phs.map(n => `<option value="${esc(n)}" ${shiftUi.ph===n?'selected':''}>${esc(n)}</option>`).join('')}
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateFrom'))}</span><input type="date" value="${esc(shiftUi.from)}" onchange="shiftUi.from=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
+            <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateTo'))}</span><input type="date" value="${esc(shiftUi.to)}" onchange="shiftUi.to=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="exportShiftsCsv()" class="btn-tap bg-emerald-600 text-white font-bold py-2 rounded-xl">Excel (.csv)</button>
+            <button onclick="exportShiftsPdf()" class="btn-tap bg-sky-600 text-white font-bold py-2 rounded-xl">PDF / Печать</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+          <div class="surface-card border rounded-xl p-2"><div class="themed-muted">Факт</div><b class="text-emerald-500">${fmt(totF,'TJS')}</b></div>
+          <div class="surface-card border rounded-xl p-2"><div class="themed-muted">Прог.</div><b>${fmt(totP,'TJS')}</b></div>
+          <div class="surface-card border rounded-xl p-2"><div class="themed-muted">Разница</div><b class="${Math.abs(totD)<0.01?'text-emerald-500':'text-rose-500'}">${fmt(totD,'TJS')}</b></div>
+          <div class="surface-card border rounded-xl p-2"><div class="themed-muted">ЗП</div><b class="text-indigo-500">${fmt(totS,'TJS')}</b></div>
+        </div>
+        <div class="surface-card rounded-2xl border p-3 overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead><tr class="border-b themed-muted"><th class="py-1.5 pr-2">Дата</th><th class="py-1.5 pr-2">Фармацевт</th><th class="py-1.5 px-1 text-right">Факт</th><th class="py-1.5 px-1 text-right">Разн.</th><th class="py-1.5 pl-1 text-right">ЗП</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">${rows.length ? rows.map(r => `<tr><td class="py-1.5 pr-2">${esc(r.date)}</td><td class="py-1.5 pr-2 font-bold">${esc(r.pharmacist)}</td><td class="py-1.5 px-1 text-right">${fmt(r.factTot)}</td><td class="py-1.5 px-1 text-right ${Math.abs(r.diff)<0.01?'text-emerald-500':'text-rose-500'}">${fmt(r.diff)}</td><td class="py-1.5 pl-1 text-right text-indigo-500">${fmt(r.sal)}</td></tr>`).join('') : `<tr><td colspan="5" class="py-4 text-center themed-muted">${esc(tr('empty'))}</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+    function exportShiftsCsv() {
+      const rows = getFilteredShifts();
+      const hdr = ['Дата','Филиал','Фармацевт','Наличные','Карта','Факт всего','Программа','Разница','Зарплата'];
+      const lines = [hdr.join(';'), ...rows.map(r => [r.date, r.branch, r.pharmacist, r.factCash, r.factCard, r.factTot, r.progTot, r.diff, r.sal].join(';'))];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'svodka_smen.csv'; a.click();
+    }
+    function exportShiftsPdf() {
+      const rows = getFilteredShifts();
+      const w = window.open('', '_blank');
+      w.document.write(`<html><head><meta charset="utf-8"><title>Сводка смен</title><style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:left}</style></head><body><h2>Аптека Нур — Сводка смен</h2><table><tr><th>Дата</th><th>Филиал</th><th>Фармацевт</th><th>Факт</th><th>Программа</th><th>Разница</th><th>ЗП</th></tr>${rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.branch)}</td><td>${esc(r.pharmacist)}</td><td>${fmt(r.factTot)}</td><td>${fmt(r.progTot)}</td><td>${fmt(r.diff)}</td><td>${fmt(r.sal)}</td></tr>`).join('')}</table><script>window.print()<\/script></body></html>`);
+      w.document.close();
     }
 
     // ================= 3. РАСЧЁТЫ (ФИЛЬТР ПО ДАТЕ + СОРТИРОВКА + ФОТО ЧЕКОВ) =================
@@ -1394,9 +1484,11 @@
       openPhoto(tr('rcPhotos'), r.receiptUrl, `<b>${esc(r.supplier || r.recipient)}</b> • ${fmt(r.amount,'TJS')}<br>${esc(r.date)} ${esc(r.time)} • ${esc(r.bank)}`);
     }
     async function saveOp() {
+      return runOnce('op', async () => {
       const p = { branch: document.getElementById('oBr').value, type: document.getElementById('oType').value, wallet: document.getElementById('oWk').value, target: document.getElementById('oTarget').value.trim(), amount: Number(document.getElementById('oAmt').value || 0), note: document.getElementById('oNote').value.trim(), userName: state.user.name };
       if (!p.target || p.amount <= 0) return toast(tr('needOpFields'), true);
       try { state.balances = (await api('addOp', p)).balances; save(); renderContent(); toast(tr('saved')); } catch (e) { toast(e.message, true); }
+      });
     }
 
     // ================= 4. ПОСТАВКИ (ФИЛЬТР ПО ДАТЕ + ПОСТАВЩИКУ + СОРТИРОВКА) =================
@@ -1534,9 +1626,11 @@
       openPhoto(tr('barterPhotoTitle'), b.photoUrl, `<b>${esc(b.supplier)}</b> • ${fmt(b.amount,'TJS')}`);
     }
     async function saveBarter() {
+      return runOnce('barter', async () => {
       const p = { role: state.user.role, userName: state.user.name, type: document.getElementById('bType').value, supplier: document.getElementById('bSup').value.trim(), amount: Number(document.getElementById('bAmt').value||0), discount: Number(document.getElementById('bDisc').value||0), comment: document.getElementById('bCom').value.trim(), photoBase64: barterPhoto };
       if (!p.supplier || p.amount <= 0) return toast(tr('needBarterFields'), true);
       try { await api('addBarter', p); await refresh(true, true); barterPhoto = ''; toast(tr('barterSaved')); } catch (e) { toast(e.message, true); }
+      });
     }
 
     function openEditBarter(idx) {
@@ -2025,8 +2119,17 @@
     ];
     function viewExpenses() {
       const defBr = state.user.branch || 'Мехкалон';
-      const list = state.expenses || [];
+      const all = state.expenses || [];
+      const list = all.filter(e => {
+        if (expUi.cat && e.category !== expUi.cat) return false;
+        if (expUi.method && e.method !== expUi.method) return false;
+        if (expUi.from && e.date < expUi.from) return false;
+        if (expUi.to && e.date > expUi.to) return false;
+        return true;
+      });
       const tot = list.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totCash = list.filter(x => !String(x.method||'').toLowerCase().includes('безнал')).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totCard = tot - totCash;
       return `<div class="space-y-4">
         <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-3">
           <h2 class="font-bold text-base text-rose-500">${esc(tr('expTitle'))}</h2>
@@ -2039,8 +2142,32 @@
           <input id="expCom" placeholder="${esc(tr('commentPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
           <button onclick="saveExpense()" class="btn-tap w-full bg-rose-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('expAddBtn'))}</button>
         </div>
+
+        <div class="surface-card rounded-2xl border p-3.5 shadow-xs space-y-2.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <select onchange="expUi.cat=this.value;renderContent()" class="rounded-xl border px-2.5 py-2 font-semibold">
+              <option value="">Все категории</option>
+              ${EXP_CATS.map(c=>`<option value="${esc(c)}" ${expUi.cat===c?'selected':''}>${esc(c)}</option>`).join('')}
+            </select>
+            <select onchange="expUi.method=this.value;renderContent()" class="rounded-xl border px-2.5 py-2 font-semibold">
+              <option value="">Все способы</option>
+              <option value="Наличные" ${expUi.method==='Наличные'?'selected':''}>${esc(tr('expMethodCash'))}</option>
+              <option value="Безнал" ${expUi.method==='Безнал'?'selected':''}>${esc(tr('expMethodCard'))}</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateFrom'))}</span><input type="date" value="${esc(expUi.from)}" onchange="expUi.from=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
+            <label class="flex items-center gap-1"><span class="themed-muted">${esc(tr('dateTo'))}</span><input type="date" value="${esc(expUi.to)}" onchange="expUi.to=this.value;renderContent()" class="flex-1 rounded-lg border px-2 py-1.5"></label>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center pt-1">
+            <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Всего</div><b class="text-rose-500">${fmt(tot,'TJS')}</b></div>
+            <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Нал</div><b>${fmt(totCash,'TJS')}</b></div>
+            <div class="surface-soft border rounded-xl p-2"><div class="themed-muted text-[10px]">Безнал</div><b>${fmt(totCard,'TJS')}</b></div>
+          </div>
+        </div>
+
         <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2">
-          <div class="flex justify-between items-center"><h3 class="font-bold text-sm">${esc(tr('historyTitle'))}</h3><b class="text-rose-500 text-sm">${fmt(tot,'TJS')}</b></div>
+          <div class="flex justify-between items-center"><h3 class="font-bold text-sm">${esc(tr('historyTitle'))} (${list.length})</h3><button onclick="expUi={cat:'',method:'',from:'',to:''};renderContent()" class="text-xs font-bold text-emerald-500 underline">${esc(tr('reset'))}</button></div>
           <div class="divide-y divide-slate-100 text-xs">${list.length ? list.map(e => `
             <div class="py-2 flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1"><b>${esc(e.category)}</b> <span class="px-1.5 py-0.5 rounded bg-slate-500/15 text-[10px]">${esc(e.method)}</span>
@@ -2052,24 +2179,36 @@
       </div>`;
     }
     async function saveExpense() {
-      const p = {
-        branch: state.user.branch || document.getElementById('expBr').value,
-        userRole: state.user.role, userBranch: state.user.branch || '',
-        category: document.getElementById('expCat').value,
-        method: document.getElementById('expMethod').value,
-        amount: Number(document.getElementById('expAmt').value || 0),
-        comment: (document.getElementById('expCom').value || '').trim(),
-        userName: state.user.name
-      };
-      if (p.amount <= 0) return toast(tr('needOpFields'), true);
-      try {
-        await api('addExpense', p);
-        toast(tr('expSaved'));
-        await refresh(true, true);
-      } catch (e) { toast(e.message, true); }
+      return runOnce('expense', async () => {
+        const p = {
+          branch: state.user.branch || document.getElementById('expBr').value,
+          userRole: state.user.role, userBranch: state.user.branch || '',
+          category: document.getElementById('expCat').value,
+          method: document.getElementById('expMethod').value,
+          amount: Number(document.getElementById('expAmt').value || 0),
+          comment: (document.getElementById('expCom').value || '').trim(),
+          userName: state.user.name
+        };
+        if (p.amount <= 0) return toast(tr('needOpFields'), true);
+        try {
+          const res = await api('addExpense', p);
+          if (res.expense) state.expenses = [res.expense, ...(state.expenses || [])];
+          if (res.balances) state.balances = res.balances;
+          save(); renderContent();
+          toast(tr('expSaved'));
+        } catch (e) { toast(e.message, true); }
+      });
     }
     async function removeExpense(id) {
-      try { await api('deleteExpense', { id }); toast(tr('expDeleted')); await refresh(true, true); } catch (e) { toast(e.message, true); }
+      return runOnce('delExp_' + id, async () => {
+        try {
+          const res = await api('deleteExpense', { id });
+          state.expenses = (state.expenses || []).filter(x => x.id !== id);
+          if (res.balances) state.balances = res.balances;
+          save(); renderContent();
+          toast(tr('expDeleted'));
+        } catch (e) { toast(e.message, true); }
+      });
     }
 
     // ================= ПЕРЕМЕЩЕНИЯ МЕЖДУ АПТЕКАМИ =================
@@ -2098,6 +2237,7 @@
       </div>`;
     }
     async function saveTransfer() {
+      return runOnce('transfer', async () => {
       const p = {
         from: document.getElementById('trfFrom').value,
         to: document.getElementById('trfTo').value,
@@ -2107,6 +2247,7 @@
       };
       if (p.from === p.to || p.amount <= 0) return toast('Выберите разные аптеки и сумму', true);
       try { await api('addTransfer', p); toast(tr('trfSaved')); await refresh(true, true); } catch (e) { toast(e.message, true); }
+      });
     }
     async function sendDailyWaReport() {
       try {
