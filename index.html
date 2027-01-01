@@ -370,6 +370,7 @@
         aiReady: 'Готово', aiErr: 'Ошибка', aiDup: 'Возможный дубль',
         aiSavedDone: 'Сохранено в базу', aiNoFiles: 'Выберите хотя бы 1 фото',
         aiMax10: 'Выбрано больше 10 фото — обработаны первые 10',
+        returnTjsPh: 'Возврат TJS (необяз.)', grossTjsPh: 'Сумма заказа TJS *', netToPay: 'Итого к оплате',
         roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Снабженец', manager: 'Ответственный' },
         statusMap: { 'АКТИВЕН': 'АКТИВЕН', 'ИСПОЛЬЗОВАН': 'ИСПОЛЬЗОВАН', 'ОТОЗВАН': 'ОТОЗВАН', 'УСПЕХ': 'УСПЕХ', 'ОТКАЗ': 'ОТКАЗ', 'ОШИБКА': 'ОШИБКА', 'ЗАКРЫТ': 'ЗАКРЫТ' }
       },
@@ -488,6 +489,7 @@
         aiReady: 'Тайёр', aiErr: 'Хато', aiDup: 'Эҳтимоли такрор',
         aiSavedDone: 'Ба база захира шуд', aiNoFiles: 'Ҳадди ақал 1 аксро интихоб кунед',
         aiMax10: 'Зиёда аз 10 акс интихоб шуд — аввалин 10 акс коркард мешавад',
+        returnTjsPh: 'Бозгашт TJS (ихтиёрӣ)', grossTjsPh: 'Маблағи фармоиш TJS *', netToPay: 'Ҷамъ барои пардохт',
         roleMap: { admin: 'Админ', boss: 'Рохбар', supply: 'Таъминкунанда', manager: 'Масъул' },
         statusMap: { 'АКТИВЕН': 'ФАЪОЛ', 'ИСПОЛЬЗОВАН': 'ИСТИФОДА ШУД', 'ОТОЗВАН': 'БЕКОР ШУД', 'УСПЕХ': 'МУВАФФАҚ', 'ОТКАЗ': 'РАД ШУД', 'ОШИБКА': 'ХАТО', 'ЗАКРЫТ': 'ПӮШИДА' }
       }
@@ -691,7 +693,7 @@
       fr.readAsDataURL(f);
     }
 
-    const homeTabFor = u => (u && u.role === 'supply') ? 'sup' : 'home';
+    const homeTabFor = () => 'home';
 
     // ================= ЗАЩИТА КНОПКИ «НАЗАД» / СВАЙПА =================
     function pushNavGuard() {
@@ -880,11 +882,11 @@
       document.getElementById('hdrName').textContent = state.user.name;
       document.getElementById('hdrSub').textContent = (state.user.branch ? tr('nurShort') + ' / ' + state.user.branch : tr('allBranches')) + ' • ' + (isLive ? tr('online') : tr('demo'));
 
-      if (state.user.role === 'supply' && state.tab !== 'sup' && state.tab !== 'ops') { state.tab = 'sup'; save(); }
+      if (state.user.role === 'supply' && state.tab !== 'home' && state.tab !== 'sup') { state.tab = 'home'; save(); }
       const items = state.user.role === 'supply'
         ? [
-            { id: 'sup', label: tr('subInv'), icon: 'package' },
-            { id: 'ops', label: tr('subRc'),  icon: 'receipt' }
+            { id: 'home', label: tr('navHome'), icon: 'home' },
+            { id: 'sup',  label: tr('subInv'),  icon: 'package' }
           ]
         : [
             { id: 'home',  label: tr('navHome'),  icon: 'home' },
@@ -911,7 +913,7 @@
     }
 
     function go(t) {
-      if (state.user && state.user.role === 'supply' && t !== 'sup' && t !== 'ops') t = 'sup';
+      if (state.user && state.user.role === 'supply' && t !== 'home' && t !== 'sup') t = 'home';
       if (state.tab !== t) { state.tab = t; save(); pushNavGuard(); }
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -979,6 +981,14 @@
             </div>
           </div>
 
+          ${state.user.role === 'supply' ? `
+          <div class="grid grid-cols-1 gap-2.5 text-center">
+            <button onclick="ui.supSub='invoices';go('sup')" class="btn-tap surface-card rounded-2xl border p-3 shadow-xs">
+              <div class="text-[10px] themed-muted">${esc(tr('invoices'))}</div>
+              <div class="font-extrabold text-lg text-amber-500 mt-0.5">${invCnt}</div>
+              <div class="text-[10px] themed-muted">${esc(tr('inBase'))}</div>
+            </button>
+          </div>` : `
           <div class="grid grid-cols-3 gap-2.5 text-center">
             <button onclick="go('cash')" class="btn-tap surface-card rounded-2xl border p-3 shadow-xs">
               <div class="text-[10px] themed-muted">${esc(tr('inCash'))}</div>
@@ -995,7 +1005,7 @@
               <div class="font-extrabold text-sm text-amber-500 mt-0.5">${invCnt}</div>
               <div class="text-[10px] themed-muted">${esc(tr('inBase'))}</div>
             </button>
-          </div>
+          </div>`}
 
           <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -1027,9 +1037,9 @@
           <div class="surface-card rounded-2xl border p-4 shadow-xs space-y-2.5">
             <h3 class="font-bold text-sm">${esc(tr('quick'))}</h3>
             <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
-              <button onclick="go('shift')" class="btn-tap flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 rounded-xl p-3"><i data-lucide="clipboard-check" class="w-4 h-4"></i> ${esc(tr('closeShift'))}</button>
+              ${state.user.role !== 'supply' ? `<button onclick="go('shift')" class="btn-tap flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 rounded-xl p-3"><i data-lucide="clipboard-check" class="w-4 h-4"></i> ${esc(tr('closeShift'))}</button>` : ''}
               <button onclick="ui.supSub='invoices';go('sup')" class="btn-tap flex items-center gap-2 bg-amber-500/15 border border-amber-500/30 text-amber-600 rounded-xl p-3"><i data-lucide="file-image" class="w-4 h-4"></i> ${esc(tr('invPhotos'))}</button>
-              <button onclick="ui.opsSub='receipts';go('ops')" class="btn-tap flex items-center gap-2 bg-sky-500/15 border border-sky-500/30 text-sky-600 rounded-xl p-3"><i data-lucide="receipt" class="w-4 h-4"></i> ${esc(tr('rcPhotos'))}</button>
+              ${state.user.role !== 'supply' ? `<button onclick="ui.opsSub='receipts';go('ops')" class="btn-tap flex items-center gap-2 bg-sky-500/15 border border-sky-500/30 text-sky-600 rounded-xl p-3"><i data-lucide="receipt" class="w-4 h-4"></i> ${esc(tr('rcPhotos'))}</button>` : ''}
               <button onclick="openThemePicker()" class="btn-tap flex items-center gap-2 bg-indigo-500/15 border border-indigo-500/30 text-indigo-500 rounded-xl p-3"><i data-lucide="palette" class="w-4 h-4"></i> ${esc(tr('themeTitle'))}</button>
             </div>
           </div>
@@ -1580,6 +1590,7 @@
         card: (document.getElementById('mrCard').value || '').trim(),
         amount: Number(document.getElementById('mrAmt').value || 0),
         supplier: (document.getElementById('mrSup').value || '').trim(),
+        userRole: state.user.role, userBranch: state.user.branch || '',
         photoBase64: manualPhoto,
         userName: state.user.name
       };
@@ -1599,8 +1610,13 @@
         <select id="miBr" ${state.user.branch ? 'disabled' : ''} class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">
           ${['Аромат', 'Витамин', 'Мехкалон'].map(b => `<option value="${b}" ${b===defBr?'selected':''}>${b}</option>`).join('')}
         </select>
-        <input id="miSup" placeholder="${esc(tr('supReqPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">
-        <input id="miAmt" type="number" step="0.01" placeholder="${esc(tr('sumTjsPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-bold">
+        <input id="miSup" list="supListMi" placeholder="${esc(tr('supReqPh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm font-semibold">
+        <datalist id="supListMi">${(state.summary || []).map(s => `<option value="${esc(s.name)}"></option>`).join('')}</datalist>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="miGross" type="number" step="0.01" oninput="calcManualInvNet()" placeholder="${esc(tr('grossTjsPh'))}" class="rounded-xl border px-3 py-2.5 text-sm font-bold">
+          <input id="miRet" type="number" step="0.01" oninput="calcManualInvNet()" placeholder="${esc(tr('returnTjsPh'))}" class="rounded-xl border px-3 py-2.5 text-sm font-bold text-amber-600">
+        </div>
+        <div id="miNetPreview" class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2.5 text-center text-xs font-bold text-emerald-600">${esc(tr('netToPay'))}: 0 TJS</div>
         <input id="miNote" placeholder="${esc(tr('notePh'))}" class="w-full rounded-xl border px-3 py-2.5 text-sm">
         <div class="text-xs themed-muted">${esc(tr('photoLbl'))}</div>
         <input type="file" accept="image/*" onchange="compressImg(this,'miPrev','manual')" class="w-full text-xs">
@@ -1608,12 +1624,24 @@
         <button onclick="saveManualInvoice()" class="btn-tap w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm">${esc(tr('saveBtn'))}</button>
       `);
     }
+    function calcManualInvNet() {
+      const gross = Number(document.getElementById('miGross')?.value || 0);
+      const ret = Number(document.getElementById('miRet')?.value || 0);
+      const net = Math.max(0, Math.round((gross - ret) * 100) / 100);
+      const el = document.getElementById('miNetPreview');
+      if (el) el.textContent = `${tr('netToPay')}: ${fmt(net, 'TJS')}` + (ret > 0 ? ` (${fmt(gross)} − ${fmt(ret)})` : '');
+    }
     async function saveManualInvoice() {
+      const gross = Number(document.getElementById('miGross').value || 0);
+      const ret = Number(document.getElementById('miRet').value || 0);
+      const net = Math.max(0, Math.round((gross - ret) * 100) / 100);
+      let note = (document.getElementById('miNote').value || '').trim();
+      if (ret > 0) note = (note + ` (возврат −${ret} TJS)`).trim();
       const p = {
-        branch: document.getElementById('miBr').value,
+        branch: state.user.branch || document.getElementById('miBr').value,
+        userRole: state.user.role, userBranch: state.user.branch || '',
         supplier: (document.getElementById('miSup').value || '').trim(),
-        amount: Number(document.getElementById('miAmt').value || 0),
-        note: (document.getElementById('miNote').value || '').trim(),
+        amount: net, note,
         photoBase64: manualPhoto,
         userName: state.user.name
       };
@@ -1736,7 +1764,7 @@
         if (pBar) pBar.style.width = `${Math.round((i / aiBatch.items.length) * 100)}%`;
         try {
           it.photoBase64 = await fileToCompressedB64(it.file);
-          const r = await api('recognizePhoto', { type: aiBatch.type, branch: aiBatch.branch, photoBase64: it.photoBase64 });
+          const r = await api('recognizePhoto', { type: aiBatch.type, branch: aiBatch.branch, userRole: state.user.role, userBranch: state.user.branch || '', photoBase64: it.photoBase64 });
           it.data = r.data || {};
           it.dup = isDupAiItem(aiBatch.type, aiBatch.branch, it.data, i);
           it.checked = !it.dup;
@@ -1840,17 +1868,19 @@
         try {
           if (aiBatch.type === 'invoice') {
             await api('addManualInvoice', {
-              branch: aiBatch.branch, date: d.date || today(),
-              supplier: (d.supplier || 'Без названия').trim(),
+              branch: state.user.branch || aiBatch.branch, date: d.date || today(),
+              userRole: state.user.role, userBranch: state.user.branch || '',
+              supplier: (d.supplier || 'Без названия').trim(), rawSupplier: d.rawSupplier || '',
               amount: Number(d.amount || 0), note: (d.note || '').trim(),
               photoBase64: it.photoBase64, userName: state.user.name
             });
           } else {
             await api('addManualReceipt', {
-              branch: aiBatch.branch, date: d.date || today(),
+              branch: state.user.branch || aiBatch.branch, date: d.date || today(),
+              userRole: state.user.role, userBranch: state.user.branch || '',
               sender: (d.sender || '').trim(), recipient: (d.recipient || '').trim(),
               card: (d.card || '').trim(), amount: Number(d.amount || 0),
-              supplier: (d.supplier || '').trim(),
+              supplier: (d.supplier || '').trim(), rawSupplier: d.rawSupplier || '',
               photoBase64: it.photoBase64, userName: state.user.name
             });
           }
