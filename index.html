@@ -299,6 +299,63 @@
     const BIO_LAST_PW_KEY = 'nur_last_pw_ts';
     const BIO_MAX_MS = 72 * 60 * 60 * 1000;
     const SEEN_NEWS_KEY = 'nur_seen_news_id';
+    const DRAFT_KEY = 'nur_drafts_v1';
+    const DRAFT_IDS = {
+      shift: ['sDate', 'sBranch', 'sPh', 'fCash', 'fDC', 'fAlif', 'fOff', 'fDebt', 'fRet', 'fOth', 'pCash', 'pDC', 'pAlif', 'fxUsd', 'fxUsdRate', 'fxRub', 'fxRubRate', 'sBonus', 'sPen'],
+      exp: ['expBr', 'expMethod', 'expCat', 'expAmt', 'expCom'],
+      transf: ['trfFrom', 'trfTo', 'trfAmt', 'trfCom']
+    };
+    let _drafts = {};
+    try { _drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') || {}; } catch (e) { _drafts = {}; }
+    let _pendingBgRender = false;
+    function saveDraftFor(tab) {
+      const ids = DRAFT_IDS[tab];
+      if (!ids) return;
+      const obj = {};
+      let hasAny = false;
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        obj[id] = el.value;
+        if (el.tagName === 'INPUT' && el.type !== 'date' && el.value !== '' && el.value !== '0') hasAny = true;
+      });
+      if (hasAny) _drafts[tab] = obj;
+      else delete _drafts[tab];
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(_drafts)); } catch (e) {}
+    }
+    function restoreDraftFor(tab) {
+      const d = _drafts[tab];
+      if (!d) return;
+      Object.keys(d).forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.disabled) return;
+        el.value = d[id];
+      });
+      if (tab === 'shift' && typeof calcShift === 'function') calcShift();
+      if (tab === 'transf' && typeof syncTransferBranches === 'function') {
+        syncTransferBranches();
+        if (d.trfTo) { const te = document.getElementById('trfTo'); if (te) te.value = d.trfTo; }
+      }
+    }
+    function clearDraftFor(tab) {
+      delete _drafts[tab];
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(_drafts)); } catch (e) {}
+    }
+    function isUserEditing() {
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
+      const mb = document.getElementById('modalBg');
+      if (mb && !mb.classList.contains('hidden')) return true;
+      if (_drafts[state.tab]) return true;
+      if (['shift', 'exp', 'transf', 'barter'].includes(state.tab)) {
+        const ids = DRAFT_IDS[state.tab] || [];
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el && el.tagName === 'INPUT' && el.type !== 'date' && el.value !== '' && el.value !== '0') return true;
+        }
+      }
+      return false;
+    }
     let _confirmFn = null;
     function cleanTime(t) {
       const s = String(t || '').trim();
@@ -1008,7 +1065,13 @@
         state.news = d.news || [];
         notifyNewAnnouncements(state.news);
         state.salaryPct = d.salaryPct || 1.5;
-        save(); renderContent();
+        save();
+        if (!silent || !isUserEditing()) {
+          renderContent();
+          _pendingBgRender = false;
+        } else {
+          _pendingBgRender = true;
+        }
         if (state.user.role === 'admin' && state.tab === 'admin') loadAdmin();
         if (!silent) toast(tr('updated'));
       } catch (e) { if (!silent) toast(e.message, true); }
@@ -1090,6 +1153,7 @@
       else if (state.tab === 'sup') { c.innerHTML = viewSupplies(); renderSupSub(); }
       else if (state.tab === 'exp') c.innerHTML = viewExpenses();
       else if (state.tab === 'transf') c.innerHTML = viewTransfers();
+      if (DRAFT_IDS[state.tab]) setTimeout(() => restoreDraftFor(state.tab), 0);
       else if (state.tab === 'barter') c.innerHTML = viewBarter();
       else if (state.tab === 'admin') { c.innerHTML = viewAdmin(); }
       if (window.lucide) lucide.createIcons();
@@ -1411,7 +1475,7 @@
         if (!ph) return toast(tr('needPhName'), true);
         try {
           const res = await api('saveShift', { date, branch: br, pharmacist: ph, factCash: g('fCash'), factDC: g('fDC'), factAlif: g('fAlif'), offProg: g('fOff'), debtRepay: g('fDebt'), retExp: g('fRet'), othExp: g('fOth'), progCash: g('pCash'), progDC: g('pDC'), progAlif: g('pAlif'), bonus: g('sBonus'), penalty: g('sPen'), fxUsd: g('fxUsd'), fxUsdRate: g('fxUsdRate'), fxRub: g('fxRub'), fxRubRate: g('fxRubRate') });
-          state.balances = res.balances; save();
+          state.balances = res.balances; clearDraftFor('shift'); save();
           modal(tr('shiftSavedTitle'), `<p class="text-xs bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3">${esc(tr('fact'))}: <b>${fmt(res.factTot,'TJS')}</b> • ${esc(tr('program'))}: <b>${fmt(res.progTot,'TJS')}</b> • ${esc(tr('diff'))}: <b>${fmt(res.diff,'TJS')}</b> • ${esc(tr('salShort'))}: <b>${fmt(res.sal,'TJS')}</b></p>${res.waText ? `<pre class="surface-soft p-2.5 rounded-xl text-[11px] whitespace-pre-wrap">${esc(res.waText)}</pre><a href="https://wa.me/${res.waPhone}?text=${encodeURIComponent(res.waText)}" target="_blank" class="block text-center bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">WhatsApp</a>` : ''}`);
         } catch (e) { toast(e.message, true); }
       });
@@ -2399,7 +2463,7 @@
         if (p.amount <= 0) return toast(tr('needOpFields'), true);
         try {
           const res = await api('addExpense', p);
-          if (res.expense) state.expenses = [res.expense, ...(state.expenses || [])];
+          if (res.expense) state.expenses = [res.expense, ...(state.expenses || [])]; clearDraftFor('exp');
           if (res.balances) state.balances = res.balances;
           save(); renderContent();
           toast(tr('expSaved'));
@@ -2512,7 +2576,7 @@
       if (p.amount <= 0) return toast('Укажите сумму больше 0', true);
       try {
         const res = await api('addTransfer', p);
-        if (res.transfer) state.transfers = [res.transfer, ...(state.transfers || [])];
+        if (res.transfer) state.transfers = [res.transfer, ...(state.transfers || [])]; clearDraftFor('transf');
         save(); renderContent();
         toast(tr('trfSaved'));
       } catch (e) { toast(e.message, true); }
@@ -2588,7 +2652,18 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').then(r => { _swReg = r; }).catch(() => {});
     }
+    document.addEventListener('input', e => {
+      if (e.target && e.target.closest && e.target.closest('#content') && DRAFT_IDS[state.tab]) {
+        saveDraftFor(state.tab);
+      }
+    });
+    document.addEventListener('change', e => {
+      if (e.target && e.target.closest && e.target.closest('#content') && DRAFT_IDS[state.tab]) {
+        saveDraftFor(state.tab);
+      }
+    });
     function bgAutoUpdate() {
+      if (isUserEditing()) return;
       if (!navigator.onLine) return;
       const now = Date.now();
       if (now - _lastBgSync < 15000) return;

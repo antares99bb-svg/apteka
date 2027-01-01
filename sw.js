@@ -1,4 +1,4 @@
-const CACHE = 'nur-v18';
+const CACHE = 'nur-v19';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
