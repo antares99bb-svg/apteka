@@ -242,7 +242,7 @@
     const isLive = Boolean(API_URL && API_URL.startsWith('https://'));
     const BRANCHES = ['Мехкалон', 'Аромат', 'Витамин'];
     const MEHK = ['Мунир', 'Сабохат', 'Мухаммад'];
-    const KEY = 'nur_clean_v9';
+    const KEY = 'nur_clean_2027';
     const DEV_KEY = 'nur_device_id';
     const BIO_KEY = 'nur_bio_v1';
     const SES_KEY = 'nur_session_active';
@@ -604,7 +604,7 @@
       };
     }
 
-    try { localStorage.removeItem('nur_clean_v4'); } catch (e) {}
+    try { ['nur_clean_v4','nur_clean_v8','nur_clean_v9'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     let state = (() => {
       try {
         const r = localStorage.getItem(KEY);
@@ -1265,9 +1265,9 @@
               <button onclick="ui.rcQ='';ui.rcBranch='';ui.rcFrom='';ui.rcTo='';ui.rcSort='new';ui.rcPhotoOnly=false;renderOpsSub()" class="text-emerald-600 font-bold underline">${esc(tr('reset'))}</button>
             </div>
           </div>
-          ${state.user.role !== 'supply' ? `<div class="grid ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин') ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+          ${state.user.role !== 'supply' ? `<div class="grid ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.role === 'manager') ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
             <button onclick="openGeminiBatch('receipt')" class="btn-tap w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold py-2.5 rounded-xl text-[11px] shadow-sm">${esc(tr('aiBtnRc'))}</button>
-            ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин')
+            ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.role === 'manager')
               ? `<button onclick="openAddManualReceipt()" class="btn-tap w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-[11px]">${esc(tr('addReceiptBtn'))}</button>`
               : ''}
           </div>` : ''}
@@ -1316,6 +1316,7 @@
       let filtered = (state.receipts || []).filter(r => {
         if (ui.rcPhotoOnly && !r.receiptUrl) return false;
         if (ui.rcBranch === '__none__' && r.branch) return false;
+        if (state.user.role === 'manager' && state.user.branch && r.branch !== state.user.branch) return false;
         if (ui.rcBranch && ui.rcBranch !== '__none__' && r.branch !== ui.rcBranch) return false;
         if (ui.rcFrom && r.date < ui.rcFrom) return false;
         if (ui.rcTo && r.date > ui.rcTo) return false;
@@ -1403,9 +1404,9 @@
               <button onclick="ui.invQ='';ui.invSup='';ui.invFrom='';ui.invTo='';ui.invSort='new';ui.invPhotoOnly=false;renderSupSub()" class="text-emerald-600 font-bold underline">${esc(tr('reset'))}</button>
             </div>
           </div>
-          ${state.user.role !== 'supply' ? `<div class="grid ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин') ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+          ${state.user.role !== 'supply' ? `<div class="grid ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.role === 'manager') ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
             <button onclick="openGeminiBatch('invoice')" class="btn-tap w-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold py-2.5 rounded-xl text-[11px] shadow-sm">${esc(tr('aiBtnInv'))}</button>
-            ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.branch === 'Аромат' || state.user.branch === 'Витамин')
+            ${(state.user.role === 'admin' || state.user.role === 'boss' || state.user.role === 'manager')
               ? `<button onclick="openAddManualInvoice()" class="btn-tap w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-[11px]">${esc(tr('addInvBtn'))}</button>`
               : ''}
           </div>` : ''}
@@ -1428,6 +1429,7 @@
       const q = (ui.invQ || '').trim().toLowerCase();
       let filtered = ((state.supplies && state.supplies.invoices) || []).filter(i => {
         if (ui.invPhotoOnly && !i.photoUrl) return false;
+        if (state.user.role === 'manager' && state.user.branch && i.branch !== state.user.branch) return false;
         if (ui.invSup && i.supplier !== ui.invSup) return false;
         if (ui.invFrom && i.date < ui.invFrom) return false;
         if (ui.invTo && i.date > ui.invTo) return false;
